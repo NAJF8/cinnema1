@@ -6,12 +6,13 @@ import { useAsync } from '../lib/useAsync'
 import { useI18n, type Key } from '../i18n'
 import { useBooking } from '../state/booking'
 import type { PaymentMethod } from '../domain/types'
-import { normPhone, useProfile } from '../state/profile'
+import { normPhone, pointsFor, useProfile } from '../state/profile'
+import { useSeatKind } from '../components/SeatMap2D'
 import { useNotify } from '../state/notify'
 import { useVouchers, vouchersOf } from '../state/vouchers'
 import { basketLines, basketTotal, useBasket } from '../state/basket'
 import { EXTRAS } from '../data/extras'
-import { IconMinus, IconPlus } from '../components/Icons'
+import { IconMinus, IconPlus, IconX } from '../components/Icons'
 import { sortSeats } from '../components/Summary'
 import { Art } from '../components/Art'
 import { formatDate, formatIQD, formatTime } from '../lib/format'
@@ -45,9 +46,10 @@ export default function Checkout() {
   return <CheckoutForm data={res.data} showtimeId={showtimeId} seatIds={seatIds} holdUntil={holdUntil} onDone={clear} onRemove={remove} />
 }
 
-function CheckoutForm({ data, showtimeId, seatIds, holdUntil, onDone }: { data: NonNullable<Awaited<ReturnType<typeof api.getSeatMap>>>; showtimeId: string; seatIds: string[]; holdUntil: number | null; onDone: () => void; onRemove: (id: string) => void }) {
+function CheckoutForm({ data, showtimeId, seatIds, holdUntil, onDone, onRemove }: { data: NonNullable<Awaited<ReturnType<typeof api.getSeatMap>>>; showtimeId: string; seatIds: string[]; holdUntil: number | null; onDone: () => void; onRemove: (id: string) => void }) {
   const { t, lang } = useI18n()
   const nav = useNavigate()
+  const kind = useSeatKind()
   const prof = useProfile((s) => s.profile)
   const [name, setName] = useState(prof?.name ?? '')
   const [phone, setPhone] = useState(prof?.phone ?? '')
@@ -60,6 +62,7 @@ function CheckoutForm({ data, showtimeId, seatIds, holdUntil, onDone }: { data: 
   const qty = useBasket((x) => x.qty)
   const addFood = useBasket((x) => x.add)
   const clearFood = useBasket((x) => x.clear)
+  const [foodOpen, setFoodOpen] = useState(() => basketTotal(useBasket.getState().qty) > 0)
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
@@ -127,6 +130,28 @@ function CheckoutForm({ data, showtimeId, seatIds, holdUntil, onDone }: { data: 
           <strong className="num">{formatIQD(total, lang)}</strong>
         </section>
 
+        <section className="cksum" aria-label={t('order_summary')}>
+          <h2>{t('order_summary')}</h2>
+          <ul className="cksum__seats" aria-label={t('seats')}>
+            {seats.map((s) => (
+              <li key={s.id}>
+                <span className="num">{s.id}</span>
+                <small>{kind(s).split(' (')[0]}</small>
+                <b className="num">{formatIQD(s.price, lang)}</b>
+                <button type="button" className="cksum__x" onClick={() => onRemove(s.id)} aria-label={`${t('remove')} ${s.id}`}><IconX width={14} height={14} /></button>
+              </li>
+            ))}
+          </ul>
+          <dl className="cksum__rows">
+            <div><dt>{t('tickets_subtotal', seats.length)}</dt><dd className="num">{formatIQD(seatsTotal, lang)}</dd></div>
+            {basketLines(qty).map((l) => <div key={l.item.id}><dt>{l.qty}× {lang === 'ar' ? l.item.ar : l.item.en}</dt><dd className="num">{formatIQD(l.item.price * l.qty, lang)}</dd></div>)}
+            {creditUsed > 0 && <div className="cksum__disc"><dt>{t('voucher_discount')}</dt><dd className="num">−{formatIQD(creditUsed, lang)}</dd></div>}
+            <div className="cksum__total"><dt>{t('total')}</dt><dd className="num">{formatIQD(total, lang)}</dd></div>
+          </dl>
+          {prof && normPhone(phone) === prof.phone && <p className="cksum__pts">{t('earned_points', pointsFor({ total }))}</p>}
+          <Link to={`/showtime/${showtimeId}/seats`} className="cksum__edit">{t('edit_seats')}</Link>
+        </section>
+
         {expired && <div className="notice notice--err" role="alert"><IconInfo width={20} height={20} /><span>{t('hold_expired')}</span></div>}
         {conflict && <div className="notice notice--err" role="alert"><IconInfo width={20} height={20} /><span>{conflict}</span></div>}
 
@@ -142,8 +167,8 @@ function CheckoutForm({ data, showtimeId, seatIds, holdUntil, onDone }: { data: 
             {errors.phone && <span id="phone-hint" className="err">{t('err_phone')}</span>}
           </div>
 
-          <fieldset className="foodpick">
-            <legend>{t('add_food')}</legend>
+          <details className="foodpick foodpick--fold" open={foodOpen} onToggle={(e) => setFoodOpen((e.currentTarget as HTMLDetailsElement).open)}>
+            <summary>{t('add_food')}{foodTotal > 0 && <b className="num"> · {formatIQD(foodTotal, lang)}</b>}</summary>
             <ul>
               {EXTRAS.map((i) => (
                 <li key={i.id}>
@@ -158,7 +183,7 @@ function CheckoutForm({ data, showtimeId, seatIds, holdUntil, onDone }: { data: 
               ))}
             </ul>
             {foodTotal > 0 && <p className="foodpick__sum" aria-live="polite"><span>{t('food_subtotal')}</span><b className="num">{formatIQD(foodTotal, lang)}</b></p>}
-          </fieldset>
+          </details>
 
           {usable.length > 0 && (
             <fieldset className="foodpick vpick">
@@ -181,14 +206,16 @@ function CheckoutForm({ data, showtimeId, seatIds, holdUntil, onDone }: { data: 
             {METHODS.map((m) => (
               <button type="button" key={m.id} role="radio" aria-checked={method === m.id} className="pay__opt" onClick={() => setMethod(m.id)}>
                 <span className="pay__ico"><m.icon width={20} height={20} /></span>
-                <strong>{t(m.label)}</strong>
+                <span><strong>{t(m.label)}</strong><small>{t(m.desc)}</small></span>
                 <span className="radio" aria-hidden />
               </button>
             ))}
           </div>
 
+          {method !== 'cash' && <p className="ck__note" role="note"><IconInfo width={16} height={16} /> {t('pay_demo_note')}</p>}
+
           <button type="submit" className="btn btn--red btn--block" disabled={expired || busy}>
-            {t('confirm_booking')} · <span className="num">{formatIQD(total, lang)}</span>
+            {busy ? t('confirming') + '…' : <>{t('confirm_booking')} · <span className="num">{formatIQD(total, lang)}</span></>}
           </button>
           <p className="ck__demo">{t('demo_payment')}</p>
         </form>
