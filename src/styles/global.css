@@ -474,3 +474,8 @@ html[dir='rtl'] .route-line { transform-origin: right; }
 .section__title::before { content: ''; display: inline-block; width: 0.42em; height: 0.42em; margin-inline-end: 0.3em; vertical-align: 0.12em;
   background: var(--red); -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M32 4 40 24 62 24 44 38 51 60 32 46 13 60 20 38 2 24 24 24Z'/></svg>") center / contain no-repeat; mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M32 4 40 24 62 24 44 38 51 60 32 46 13 60 20 38 2 24 24 24Z'/></svg>") center / contain no-repeat; }
 .opt--cinema { min-width: 200px; }
+
+/* embed (native WebView): seat picker only, no site chrome */
+html.embed .grain, html.embed .skip, html.embed .route-line { display: none; }
+html.embed .seats__top { padding-top: 0; }
+html.embed body { overscroll-behavior: none; }

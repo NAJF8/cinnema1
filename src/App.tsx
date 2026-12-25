@@ -9,6 +9,7 @@ import Seats from './pages/Seats'
 import Checkout from './pages/Checkout'
 import TicketPage from './pages/Ticket'
 import MyTickets from './pages/MyTickets'
+import EmbedSeats from './pages/Embed'
 import { useI18n } from './i18n'
 
 function NotFound() {
@@ -44,7 +45,7 @@ export default function App() {
       <div className="grain" aria-hidden />
       <motion.div key={loc.pathname} className="route-line" aria-hidden initial={{ scaleX: 0, opacity: 1 }} animate={{ scaleX: 1, opacity: 0 }} transition={{ scaleX: { duration: 0.7, ease: [0.16, 1, 0.3, 1] }, opacity: { delay: 0.55, duration: 0.3 } }} />
       <div className="shell">
-        <Header />
+        {!loc.pathname.startsWith('/embed') && <Header />}
         <main id="main">
           <ErrorBoundary fallback={<AppError />} key={loc.pathname}>
           <AnimatePresence mode="wait" initial={false}>
@@ -56,6 +57,7 @@ export default function App() {
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/ticket/:id" element={<TicketPage />} />
               <Route path="/tickets" element={<MyTickets />} />
+              <Route path="/embed/seats" element={<EmbedSeats />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </AnimatePresence>

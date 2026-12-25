@@ -18,6 +18,15 @@ import type { CameraCmd } from '../three/HallCanvas'
 const HallCanvas = lazy(() => import('../three/HallCanvas'))
 const ease = [0.16, 1, 0.3, 1] as const
 
+export type SeatMapData = Awaited<ReturnType<typeof api.getSeatMap>>
+
+/** When the picker runs inside the native app (WebView) selection goes to the host instead of the checkout route. */
+export interface EmbedHooks {
+  maxSeats?: number
+  onSelection: (seats: Seat[]) => void
+  onContinue: (seats: Seat[]) => void
+}
+
 export default function Seats() {
   const { id = '' } = useParams()
   const res = useAsync(() => api.getSeatMap(id), [id])
@@ -26,7 +35,7 @@ export default function Seats() {
   return <SeatsView key={id} data={res.data} />
 }
 
-function SeatsView({ data }: { data: Awaited<ReturnType<typeof api.getSeatMap>> }) {
+export function SeatsView({ data, embed }: { data: SeatMapData; embed?: EmbedHooks }) {
   const { t, lang } = useI18n()
   const nav = useNavigate()
   const reduce = useReducedMotion()
@@ -88,12 +97,12 @@ function SeatsView({ data }: { data: Awaited<ReturnType<typeof api.getSeatMap>> 
         setLive(`${seat.id} — ${t(seat.status)}`)
         return
       }
-      const r = toggle(seatId)
-      if (r === 'limit') showToast(t('max_seats', MAX_SEATS))
+      const r = embed?.maxSeats && !selected.has(seatId) && selected.size >= embed.maxSeats ? 'limit' : toggle(seatId)
+      if (r === 'limit') showToast(t('max_seats', embed?.maxSeats ?? MAX_SEATS))
       else setLive(`${seat.id} — ${r === 'added' ? t('selected') : t('available')}`)
       if (r === 'removed' && seatView) setSeatView(seatView)
     },
-    [byId, toggle, flashActive, showToast, t, seatView],
+    [byId, toggle, flashActive, showToast, t, seatView, embed, selected],
   )
 
   const onHover = useCallback((id: string | null) => {
@@ -116,8 +125,14 @@ function SeatsView({ data }: { data: Awaited<ReturnType<typeof api.getSeatMap>> 
   const activeSeat = activeId ? byId.get(activeId) : null
   const touch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
 
+  useEffect(() => {
+    embed?.onSelection(chosen)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chosen])
+
   const cont = () => {
     if (!chosen.length) return
+    if (embed) return embed.onContinue(chosen)
     startHold(10 * 60 * 1000)
     nav('/checkout')
   }
