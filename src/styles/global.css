@@ -598,3 +598,27 @@ html.embed body { overscroll-behavior: none; }
 .xrow__dot { width: 44px; height: 44px; border-radius: 12px; flex: none; }
 .xcart { position: sticky; bottom: calc(64px + var(--safe-b)); display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; padding: 14px 16px; border-radius: 14px; background: var(--ink-3); border: 1px solid var(--line-strong); margin-bottom: 30px; }
 @media (min-width: 960px) { .xcart { bottom: 16px; } }
+
+/* ===== seat page: calm, minimal ===== */
+.backbtn { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-strong); }
+html[dir='ltr'] .backbtn__ico { transform: scaleX(-1); }
+.seats__ctx { flex: 1; }
+.seats__ctx span { display: flex; align-items: center; gap: 6px; }
+.seats__ctx .hbadge { padding: 2px 8px; font-size: 10px; }
+.seatsctl__t { color: var(--mute); font-weight: 500; letter-spacing: 0.06em; }
+.tool { min-width: 40px; min-height: 40px; padding-inline: 0; width: 40px; border-radius: 50%; }
+.stage__tools { gap: 6px; }
+.legend { justify-content: center; gap: 6px 18px; font-size: 12.5px; padding-block: 8px; }
+@media (max-width: 959px) {
+  html:has(.seats:not(.seats--embed)) .header { display: none; }
+  .seats__top { padding-top: env(safe-area-inset-top, 0px); }
+  .seats__bar { padding-block: 8px; gap: 10px; }
+  .mode { padding: 2px; }
+  .mode button { min-height: 36px; padding-inline: 10px; }
+  .mode__t { display: none; }
+  .seatsctl { padding-block: 6px; }
+  .seatsctl__t { display: none; }
+  .holdtime { font-size: 15px; }
+  .stepper button { height: 36px; width: 40px; }
+  .minimap { border-top: 1px solid var(--line); }
+}

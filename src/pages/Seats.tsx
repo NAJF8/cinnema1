@@ -58,12 +58,12 @@ export function SeatsView({ data, embed }: { data: SeatMapData; embed?: EmbedHoo
   const [cmd, setCmd] = useState<CameraCmd>({ type: 'overview', nonce: 0 })
   const [seatView, setSeatView] = useState(false)
   const [lights, setLights] = useState(true)
-  const [intro, setIntro] = useState(true)
+  const [intro, setIntro] = useState(false)
   const [live, setLive] = useState('')
   const calloutRef = useRef<HTMLDivElement>(null)
   const activeTimer = useRef<number | null>(null)
   const toastTimer = useRef<number | null>(null)
-  const [hintShown, setHintShown] = useState(true)
+  const [hintShown, setHintShown] = useState(false)
   const [count, setCount] = useState(embed?.maxSeats ? 1 : 1)
   const HOLD = 5 * 60
   const [left, setLeft] = useState(HOLD)
@@ -178,25 +178,26 @@ export function SeatsView({ data, embed }: { data: SeatMapData; embed?: EmbedHoo
   const ctxTitle = lang === 'ar' ? movie.arabicTitle : movie.title
 
   return (
-    <div className="seats">
+    <div className={`seats ${embed ? 'seats--embed' : ''}`}>
       <div className="seats__top">
         <div className="seats__bar">
+          {!embed && <button className="backbtn" onClick={() => nav(-1)} aria-label={t('go_back')}><IconArrow className="backbtn__ico" /></button>}
           <div className="seats__ctx">
             <strong>{ctxTitle}</strong>
             <span className="num">
-              {lang === 'ar' ? hall.nameAr : hall.name} · {formatDate(showtime.date, lang)} · {formatTime(showtime.time, lang)}
+              {formatDate(showtime.date, lang)} · {formatTime(showtime.time, lang)} · <i className={`hbadge hbadge--${hall.hallClass}`}>{t(`hall_class_${hall.hallClass}`)}</i>
             </span>
           </div>
           <div className="mode" role="group" aria-label={t('view_label')}>
-            <button aria-pressed={mode === '3d'} disabled={!cap.webgl} onClick={() => setMode('3d')}><IconCube width={18} height={18} />{t('view_3d')}</button>
-            <button aria-pressed={mode === 'map'} onClick={() => { setMode('map'); setSeatView(false) }}><IconGrid width={18} height={18} />{t('view_map')}</button>
+            <button aria-pressed={mode === '3d'} disabled={!cap.webgl} onClick={() => setMode('3d')}><IconCube width={18} height={18} /><span className="mode__t">{t('view_3d')}</span></button>
+            <button aria-pressed={mode === 'map'} onClick={() => { setMode('map'); setSeatView(false) }}><IconGrid width={18} height={18} /><span className="mode__t">{t('view_map')}</span></button>
           </div>
         </div>
       </div>
 
       {!embed && (
         <div className="seatsctl">
-          <span className="seatsctl__label">{t('choose_your_seats')} <span className={`holdtime ${left < 60 ? 'is-low' : ''}`} role="timer" aria-label={t('time_left')}>{mm}</span></span>
+          <span className="seatsctl__label"><span className="seatsctl__t">{t('time_left')}</span> <span className={`holdtime ${left < 60 ? 'is-low' : ''}`} role="timer" aria-label={t('time_left')}>{mm}</span></span>
           <div className="stepper" role="group" aria-label={t('seats_no')}>
             <button onClick={() => changeCount(count - 1)} disabled={count <= 1} aria-label="−"><IconMinus width={18} height={18} /></button>
             <output aria-live="polite" className="num">{count}</output>
@@ -255,11 +256,11 @@ export function SeatsView({ data, embed }: { data: SeatMapData; embed?: EmbedHoo
                   </button>
                   <button className="tool" onClick={() => setLights((v) => !v)} aria-pressed={!lights}>
                     <IconBulb width={18} height={18} />
-                    <span>{lights ? t('lights_off') : t('lights_on')}</span>
+                    <span className="sr-only">{lights ? t('lights_off') : t('lights_on')}</span>
                   </button>
                   <button className="tool" onClick={seatView ? goOverview : goSeatView} aria-pressed={seatView}>
                     <IconEye width={18} height={18} />
-                    <span>{seatView ? t('overview') : t('seat_view')}</span>
+                    <span className="sr-only">{seatView ? t('overview') : t('seat_view')}</span>
                   </button>
                 </div>
                 <AnimatePresence>
