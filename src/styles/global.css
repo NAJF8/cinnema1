@@ -4,18 +4,18 @@
    premium. Hairlines instead of cards. Logical properties for RTL/LTR.
    ========================================================================== */
 :root {
-  --ink-0: #070606;
-  --ink-1: #0d0b0b;
-  --ink-2: #151212;
-  --ink-3: #1e1a1a;
+  --ink-0: #08080a;
+  --ink-1: #0f1012;
+  --ink-2: #17181a;
+  --ink-3: #202224;
   --line: rgba(242, 236, 228, 0.1);
   --line-strong: rgba(242, 236, 228, 0.22);
-  --paper: #f2ece4;
-  --paper-dim: #cfc7bd;
-  --mute: #9d958c;
-  --mute-2: #6e6760;
-  --red: #e5423f;
-  --red-deep: #b02a2e;
+  --paper: #f1f1ef;
+  --paper-dim: #c9cacb;
+  --mute: #9a9ca0;
+  --mute-2: #6a6c70;
+  --red: #e3202a;
+  --red-deep: #b3141c;
   --red-ink: #fff3ee;
   --brass: #c9a063;
   --ok: #7bb892;
