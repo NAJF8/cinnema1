@@ -841,3 +841,24 @@ html:has(.ck) .header { display: none; }
 .tkrow--past { opacity: 0.6; }
 .tkrow--past:hover { opacity: 1; }
 .tkrow .hbadge { justify-self: start; width: fit-content; }
+
+/* Cinemas list + detail */
+.cinsearch { max-width: 520px; margin: 12px auto 4px; }
+.cincard__mine { font-style: normal; font-size: 12px; font-weight: 600; color: #7fd28f; border: 1px solid currentColor; border-radius: 999px; padding: 1px 8px; margin-inline-start: 6px; }
+.cincard__today { color: #7fd28f; }
+.cdet { display: grid; gap: 14px; max-width: 760px; }
+.cdet__back { color: var(--paper-dim); min-height: 40px; display: inline-flex; align-items: center; }
+.cdet__head { display: grid; gap: 10px; }
+.cdet__head h1 { margin: 0; }
+.cdet__addr { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--paper-dim); }
+.cdet__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.cdet__halls { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.cdet__h2 { margin: 10px 0 0; font-size: 20px; }
+.cdet__movies { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.cdet__movie { display: grid; grid-template-columns: 84px 1fr; gap: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--ink-1); }
+.cdet__poster { display: block; aspect-ratio: 2/3; border-radius: 8px; overflow: hidden; align-self: start; }
+.cdet__poster > * { width: 100%; height: 100%; }
+.cdet__info { display: grid; gap: 10px; min-width: 0; align-content: start; }
+.cdet__info h3 { margin: 0; font-size: 17px; }
+.cdet__head h1 { font-size: clamp(26px, 7vw, 40px); line-height: 1.2; }
+.cincard small { display: block; }

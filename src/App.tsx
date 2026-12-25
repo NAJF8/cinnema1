@@ -6,6 +6,7 @@ import { TabBar } from './components/AppChrome'
 import { ReminderWatcher } from './components/Notifications'
 import Browse from './pages/Browse'
 import Cinemas from './pages/Cinemas'
+import CinemaDetail from './pages/CinemaDetail'
 import Extras from './pages/Extras'
 import Account from './pages/Account'
 import MovieDetail from './pages/MovieDetail'
@@ -59,6 +60,7 @@ export default function App() {
               <Route path="/" element={<Browse />} />
               <Route path="/movies" element={<Navigate to="/" replace />} />
               <Route path="/cinemas" element={<Cinemas />} />
+              <Route path="/cinemas/:id" element={<CinemaDetail />} />
               <Route path="/extras" element={<Extras />} />
               <Route path="/account" element={<Account />} />
               <Route path="/movie/:id" element={<MovieDetail />} />

@@ -12,7 +12,7 @@ import { formatDate, formatTime, toISODate } from '../lib/format'
 import type { HallClass, Movie, Showtime } from '../domain/types'
 
 const ORDER: HallClass[] = ['regular', 'vip', 'gold', 'atmos', 'max', 'imax', 'outdoor']
-const AGE_KEY = 'cinema-iraq.age13'
+export const AGE_KEY = 'cinema-iraq.age13'
 
 export function dayParts(iso: string, lang: 'ar' | 'en') {
   const d = new Date(iso + 'T00:00:00')
@@ -65,7 +65,7 @@ export function useBookFlow() {
   return { open, node }
 }
 
-function AgeDialog({ open, onCancel, onConfirm }: { open: boolean; onCancel: () => void; onConfirm: () => void }) {
+export function AgeDialog({ open, onCancel, onConfirm }: { open: boolean; onCancel: () => void; onConfirm: () => void }) {
   const { t } = useI18n()
   return (
     <Dialog open={open} title={t('age_title')} onClose={onCancel} actions={<><button className="dlg-btn" onClick={onCancel}>{t('cancel')}</button><button className="dlg-btn dlg-btn--fill" onClick={onConfirm}>{t('confirm')}</button></>}>

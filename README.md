@@ -12,6 +12,7 @@ All data, payments and bookings are **fictional demo data** (no payment integrat
 - **Reminders & notifications**: after booking, a default 1-hour reminder is set; change it (30 min, 1 h, 3 h, 1 day) on the ticket page. Bell in the header opens the notification centre; optional browser notifications; "Add to calendar" downloads an .ics with an alarm. Alerts only fire while the site is open (no push backend).
 - **Loyalty**: points balance (1 per 1,000 IQD), tier progress by lifetime points, stats, points history, redeemable discount vouchers (50 / 100 / 250 points) kept in a wallet and applied at checkout. Demo only: stored in this browser.
 - **Catalogue**: 35 demo titles (28 now showing, 7 coming soon); titles without a licensed poster in `src/assets/posters` use generated key-art. The home carousel shows the 6 newest releases; recent releases get a "New" badge.
+- **Cinemas**: searchable list with today's film count and next show; each cinema has a detail page (address, map directions, halls, full showtimes by date and hall class, "make it my cinema").
 - **Search**: header search button opens an overlay (does not move the page): live Arabic-spelling-tolerant search over title, tagline and genre, genre chips, results link to the movie page.
 - **Ticket**: QR code, share as PNG (Web Share, or download as fallback), My tickets list.
 - **Loyalty** (Account tab): local demo profile and card, 1 point per 1,000 IQD, computed from local bookings.
