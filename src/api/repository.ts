@@ -102,7 +102,7 @@ function buildShowtimes(): Showtime[] {
           if ((h >>> 3) % 7 === 0 && ti !== 3) return
           const hallId = cinema.hallIds[(h >>> 5) % cinema.hallIds.length]
           out.push({
-            id: `${movie.id}_${cinema.id.replace('cinema-iraq-', '')}_${iso}_${time.replace(':', '')}`,
+            id: `${movie.id}_${cinema.id.replace('cinema-', '')}_${iso}_${time.replace(':', '')}`,
             movieId: movie.id,
             cinemaId: cinema.id,
             hallId,

@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { Movie } from '../domain/types'
+import type { HallClass, Movie } from '../domain/types'
 import { AISLE_EXTRA, PITCH, RAKE, ROW_PITCH, type HallLayout } from './layout'
 import { exitSign, screenTexture, textTexture } from './textures'
 
@@ -7,6 +7,17 @@ export interface RoomLabels {
   screen: string
   exit: string
   entrance: string
+}
+
+/** Per-class look so each hall type reads differently at a glance. */
+const THEME: Record<HallClass, { strip: string; screenW: number; screenAspect: number; floor: string; speakers?: boolean; open?: boolean }> = {
+  regular: { strip: '#8a5a3c', screenW: 0.82, screenAspect: 0.42, floor: '#241c1c' },
+  vip: { strip: '#9a4a3a', screenW: 0.84, screenAspect: 0.42, floor: '#2a1d1d' },
+  gold: { strip: '#c79a4b', screenW: 0.88, screenAspect: 0.44, floor: '#2b2118' },
+  atmos: { strip: '#4f86c6', screenW: 0.88, screenAspect: 0.44, floor: '#1d1f24', speakers: true },
+  max: { strip: '#9fb6d4', screenW: 0.94, screenAspect: 0.48, floor: '#1e1f22' },
+  imax: { strip: '#e6edf7', screenW: 0.98, screenAspect: 0.56, floor: '#1a1b1e' },
+  outdoor: { strip: '#d9a44a', screenW: 0.8, screenAspect: 0.5, floor: '#1f211c', open: true },
 }
 
 export interface Room {
@@ -19,7 +30,8 @@ export interface Room {
 
 const WALL_H = 9.4
 
-export function buildRoom(layout: HallLayout, movie: Movie, labels: RoomLabels, quality: 'high' | 'low'): Room {
+export function buildRoom(layout: HallLayout, movie: Movie, labels: RoomLabels, quality: 'high' | 'low', hallClass: HallClass = 'regular'): Room {
+  const theme = THEME[hallClass]
   const group = new THREE.Group()
   const disposables: { dispose(): void }[] = []
   const track = <T extends { dispose(): void }>(o: T) => (disposables.push(o), o)
@@ -36,15 +48,15 @@ export function buildRoom(layout: HallLayout, movie: Movie, labels: RoomLabels, 
   key.position.set(4, 22, zEnd + 8)
   key.target.position.set(0, 0, (zStart + zEnd) / 2)
   group.add(key, key.target)
-  const sw = Math.min(W - 2.4, W * 0.86)
-  const sh = sw * 0.42
+  const sw = Math.min(W - 1.2, W * theme.screenW)
+  const sh = sw * theme.screenAspect
   const screenY = 1.7 + sh / 2
   const wash = new THREE.PointLight('#dfe6ff', 55, 46, 1.4)
   wash.position.set(0, screenY, 2.4)
   group.add(wash)
 
   // ---- floor: stage platform + stepped rake ------------------------------
-  const floorMat = std('#241c1c')
+  const floorMat = std(theme.floor)
   const front = new THREE.Mesh(new THREE.BoxGeometry(W, 0.6, rows[0].z - ROW_PITCH / 2 - zStart), floorMat)
   front.position.set(0, -0.3, (zStart + rows[0].z - ROW_PITCH / 2) / 2)
   group.add(front)
@@ -113,7 +125,20 @@ export function buildRoom(layout: HallLayout, movie: Movie, labels: RoomLabels, 
   const ceil = new THREE.Mesh(track(new THREE.PlaneGeometry(W, depth)), track(new THREE.MeshStandardMaterial({ color: '#0c0a0a', roughness: 1 })))
   ceil.rotation.x = Math.PI / 2
   ceil.position.set(0, WALL_H - 0.6, midZ)
-  group.add(ceil)
+  if (!theme.open) group.add(ceil)
+  if (theme.speakers) {
+    const spGeo = track(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 16))
+    const spMat = track(new THREE.MeshBasicMaterial({ color: '#8fb4e8', toneMapped: false }))
+    const n = 6
+    const sp = new THREE.InstancedMesh(spGeo, spMat, n * 4)
+    let k = 0
+    for (let i = 0; i < n; i++) for (const x of [-W * 0.3, -W * 0.1, W * 0.1, W * 0.3]) {
+      _m.makeTranslation(x, WALL_H - 0.66, zStart + 2 + (i * (depth - 4)) / (n - 1))
+      sp.setMatrixAt(k++, _m)
+    }
+    group.add(sp)
+    disposables.push(sp)
+  }
 
   // acoustic panels + wall wash strips
   const panelCount = Math.floor(depth / 2.6)
@@ -121,7 +146,7 @@ export function buildRoom(layout: HallLayout, movie: Movie, labels: RoomLabels, 
   const panelMat = std('#221b1a')
   const panels = new THREE.InstancedMesh(panelGeo, panelMat, panelCount * 2)
   const stripGeo = track(new THREE.BoxGeometry(0.05, 4.6, 0.07))
-  const stripMat = track(new THREE.MeshBasicMaterial({ color: '#8a5a3c', toneMapped: false }))
+  const stripMat = track(new THREE.MeshBasicMaterial({ color: theme.strip, toneMapped: false }))
   const strips = new THREE.InstancedMesh(stripGeo, stripMat, panelCount * 2)
   for (let i = 0; i < panelCount; i++) {
     const z = zStart + 1.6 + i * 2.6
@@ -179,7 +204,7 @@ export function buildRoom(layout: HallLayout, movie: Movie, labels: RoomLabels, 
       hemi.intensity = m(0.12, 0.55)
       key.intensity = m(0.22, 1.15)
       wash.intensity = m(95, 55)
-      stripMat.color.set('#8a5a3c').multiplyScalar(m(0.35, 1))
+      stripMat.color.set(theme.strip).multiplyScalar(m(0.35, 1))
       lightMat.color.set('#b96a3c').multiplyScalar(m(0.7, 1))
     },
     dispose() {

@@ -25,6 +25,8 @@ export function buildSeatGeometry(type: SeatType, w: number, quality: 'high' | '
   // backrest (leans back)
   parts.push(part(new RoundedBoxGeometry(w, backH, premium ? 0.26 : 0.2, seg, 0.09), 0, 0.46 + backH / 2 - 0.02, 0.4, 0.14))
   if (premium) {
+    // footrest (recliner)
+    parts.push(part(new RoundedBoxGeometry(w * 0.7, 0.08, 0.3, seg, 0.03), 0, 0.2, -0.58, -0.18))
     // headrest bump
     parts.push(part(new RoundedBoxGeometry(w * 0.5, 0.22, 0.2, seg, 0.08), 0, 0.46 + backH + 0.02, 0.5, 0.14))
   }

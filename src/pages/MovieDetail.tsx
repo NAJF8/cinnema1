@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { api } from '../api/repository'
 import { useAsync } from '../lib/useAsync'
+import { cinemaName } from '../lib/names'
 import { useI18n } from '../i18n'
 import { Art } from '../components/Art'
 import { Reveal } from '../components/Reveal'
@@ -96,10 +97,10 @@ export default function MovieDetail() {
           <div className="booker">
             <section className="step" aria-labelledby="s1">
               <div className="step__label"><span className="step__n num">01</span><h2 id="s1">{t('choose_cinema')}</h2></div>
-              <div className="seg" role="radiogroup" aria-labelledby="s1">
+              <div className="seg seg--scroll" role="radiogroup" aria-labelledby="s1">
                 {availableCinemas.map((c) => (
                   <button key={c.id} role="radio" aria-checked={cinemaId === c.id} className="opt opt--cinema" onClick={() => setCinemaId(c.id)}>
-                    <strong>{lang === 'ar' ? `السينما العراقية — ${c.cityAr}` : c.name}</strong>
+                    <strong>{cinemaName(c, lang)}</strong>
                     <small>{lang === 'ar' ? c.addressAr : c.address}</small>
                   </button>
                 ))}
@@ -140,7 +141,7 @@ export default function MovieDetail() {
                 {chosen && chosenHall && (
                   <motion.div key={chosen.id} className="meta" style={{ marginTop: 4 }} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.35, ease }}>
                     <span className="chip chip--solid">{lang === 'ar' ? chosenHall.nameAr : chosenHall.name}</span>
-                    <span className="chip">{t(`hall_class_${chosenHall.hallClass}` as 'hall_class_standard')}</span>
+                    <span className="chip">{t(`hall_class_${chosenHall.hallClass}` as 'hall_class_regular')}</span>
                     <span className="chip">{t('standard')} {formatIQD(seatPrice('standard', chosenHall.hallClass), lang)}</span>
                     <span className="chip">{t('premium')} {formatIQD(seatPrice('premium', chosenHall.hallClass), lang)}</span>
                     <span className="chip">{t('couple')} {formatIQD(seatPrice('couple', chosenHall.hallClass), lang)}</span>

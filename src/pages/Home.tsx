@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion'
 import { api } from '../api/repository'
 import { useAsync } from '../lib/useAsync'
+import { cinemaName } from '../lib/names'
 import { useI18n } from '../i18n'
 import { Art } from '../components/Art'
 import { MovieCard } from '../components/MovieCard'
@@ -80,6 +81,7 @@ export default function Home() {
         )}
       </section>
 
+      <div className="perf" aria-hidden />
       <section className="section container" aria-labelledby="now-h">
         <div className="section__head">
           <h2 id="now-h" className="display section__title">{t('now_showing')}</h2>
@@ -123,7 +125,7 @@ export default function Home() {
         <ul className="cin-list">
           {cinemas.map((c) => (
             <li key={c.id}>
-              <h3 className="display" style={{ fontWeight: lang === 'ar' ? 700 : 400 }}>{lang === 'ar' ? `السينما العراقية — ${c.cityAr}` : c.name}</h3>
+              <h3 className="display" style={{ fontWeight: lang === 'ar' ? 700 : 400 }}>{cinemaName(c, lang)}</h3>
               <p>{lang === 'ar' ? c.addressAr : c.address}</p>
               <div className="halls">
                 {halls.filter((h) => h.cinemaId === c.id).map((h) => (

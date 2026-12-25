@@ -462,3 +462,15 @@ html[lang='ar'] .ticket dt { letter-spacing: 0; text-transform: none; font-size:
   .minimap .seat2d { font-size: 0; border-radius: 4px 4px 2px 2px; }
   .minimap .seat2d .ico { width: 70%; height: 70%; }
 }
+
+/* ---------- brand details ---------- */
+.route-line { position: fixed; top: 0; inset-inline: 0; height: 2px; background: linear-gradient(90deg, var(--red), #f4f4f4 70%, transparent); transform-origin: left; z-index: 80; pointer-events: none; }
+html[dir='rtl'] .route-line { transform-origin: right; }
+.loader__star { stroke-dasharray: 190; stroke-dashoffset: 190; animation: draw 1.6s var(--ease-io) infinite; }
+@keyframes draw { 0% { stroke-dashoffset: 190; } 60%, 100% { stroke-dashoffset: 0; } }
+.perf { height: 14px; background:
+  radial-gradient(circle at 50% 50%, transparent 0 0), repeating-linear-gradient(90deg, transparent 0 14px, rgba(241, 241, 239, 0.16) 14px 22px, transparent 22px 36px);
+  -webkit-mask: linear-gradient(#000 0 0) center / 100% 6px no-repeat; mask: linear-gradient(#000 0 0) center / 100% 6px no-repeat; border-radius: 2px; margin-block: -7px 0; position: relative; z-index: 2; opacity: 0.9; }
+.section__title::before { content: ''; display: inline-block; width: 0.42em; height: 0.42em; margin-inline-end: 0.3em; vertical-align: 0.12em;
+  background: var(--red); -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M32 4 40 24 62 24 44 38 51 60 32 46 13 60 20 38 2 24 24 24Z'/></svg>") center / contain no-repeat; mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M32 4 40 24 62 24 44 38 51 60 32 46 13 60 20 38 2 24 24 24Z'/></svg>") center / contain no-repeat; }
+.opt--cinema { min-width: 200px; }

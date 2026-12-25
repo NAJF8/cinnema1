@@ -50,7 +50,9 @@ export function Loader({ label }: { label?: string }) {
   return (
     <div className="state" role="status" aria-live="polite">
       <div className="loader">
-        <div className="loader__bar" />
+        <svg className="loader__star" viewBox="0 0 64 64" width="56" height="56" aria-hidden>
+          <path d="M32 6 39 25 59 25 43 37 49 57 32 45 15 57 21 37 5 25 25 25Z" fill="none" stroke="#e1121a" strokeWidth="2.4" strokeLinejoin="round" />
+        </svg>
         <span>{label ?? t('loading')}</span>
       </div>
     </div>

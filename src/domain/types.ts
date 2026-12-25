@@ -5,11 +5,13 @@
  */
 export type SeatType = 'standard' | 'premium' | 'couple'
 export type SeatStatus = 'available' | 'reserved' | 'disabled'
-export type HallClass = 'standard' | 'premium' | 'vip'
+export type HallClass = 'regular' | 'vip' | 'gold' | 'atmos' | 'max' | 'imax' | 'outdoor'
 
 export interface Cinema {
   id: string
+  /** Venue name, e.g. "Iraq Mall". Brand prefix is added by `cinemaName()`. */
   name: string
+  nameAr: string
   city: string
   cityAr: string
   address: string

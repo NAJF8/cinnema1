@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import type { Movie, Seat } from '../domain/types'
+import type { HallClass, Movie, Seat } from '../domain/types'
 import { computeLayout, type HallLayout } from './layout'
 import { buildRoom, type RoomLabels } from './room'
 import { SeatsLayer } from './seatsLayer'
@@ -16,6 +16,7 @@ export interface HallCanvasProps {
   activeId: string | null
   quality: 'high' | 'low'
   houseLights: boolean
+  hallClass: HallClass
   labels: RoomLabels
   cmd: CameraCmd
   calloutRef: RefObject<HTMLDivElement | null>
@@ -51,12 +52,12 @@ export default function HallCanvas(props: HallCanvasProps) {
   )
 }
 
-function Scene({ seats, movie, selected, activeId, quality, houseLights, labels, cmd, calloutRef, onPick, onHover }: HallCanvasProps) {
+function Scene({ seats, movie, selected, activeId, quality, houseLights, hallClass, labels, cmd, calloutRef, onPick, onHover }: HallCanvasProps) {
   const { camera, gl, invalidate, size } = useThree()
   const cam = camera as THREE.PerspectiveCamera
   const layout = useMemo<HallLayout>(() => computeLayout(seats), [seats])
   const layer = useMemo(() => new SeatsLayer(layout, quality), [layout, quality])
-  const room = useMemo(() => buildRoom(layout, movie, labels, quality), [layout, movie, labels, quality])
+  const room = useMemo(() => buildRoom(layout, movie, labels, quality, hallClass), [layout, movie, labels, quality, hallClass])
   useEffect(() => () => layer.dispose(), [layer])
   useEffect(() => () => room.dispose(), [room])
 
@@ -97,8 +98,9 @@ function Scene({ seats, movie, selected, activeId, quality, houseLights, labels,
     const halfD = ((zMax - zMin) / 2) * Math.sin(phi) + layout.maxY * 0.5 * Math.cos(phi) + 0.9
     const nearOffset = (zMax - target.z) * Math.cos(phi)
     const d = Math.max(halfW / Math.tan(hf / 2) + nearOffset, halfD / Math.tan(vf / 2)) * (portrait ? 0.97 : 1.05)
+    const dFinal = Math.max(d, portrait ? 12 : 16)
     const dir = new THREE.Vector3(0, Math.sin(phi), Math.cos(phi))
-    return { target, d, dir }
+    return { target, d: dFinal, dir }
   }, [layout, size.width, size.height])
 
   const overviewGoal = (scale = 1) => ({

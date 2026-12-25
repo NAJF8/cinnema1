@@ -162,6 +162,7 @@ function SeatsView({ data }: { data: Awaited<ReturnType<typeof api.getSeatMap>> 
                       activeId={activeId}
                       quality={cap.tier}
                       houseLights={lights}
+                      hallClass={hall.hallClass}
                       labels={labels}
                       cmd={cmd}
                       calloutRef={calloutRef}

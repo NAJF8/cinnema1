@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Route, Routes, useLocation, Link } from 'react-router-dom'
-import { AnimatePresence, MotionConfig } from 'framer-motion'
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { ErrorBoundary, Header } from './components/Chrome'
 import Home from './pages/Home'
 import Movies from './pages/Movies'
@@ -42,6 +42,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <a href="#main" className="skip">{t('skip')}</a>
       <div className="grain" aria-hidden />
+      <motion.div key={loc.pathname} className="route-line" aria-hidden initial={{ scaleX: 0, opacity: 1 }} animate={{ scaleX: 1, opacity: 0 }} transition={{ scaleX: { duration: 0.7, ease: [0.16, 1, 0.3, 1] }, opacity: { delay: 0.55, duration: 0.3 } }} />
       <div className="shell">
         <Header />
         <main id="main">

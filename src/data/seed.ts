@@ -4,130 +4,92 @@ import type { Cinema, Hall, Movie } from '../domain/types'
  * Demo seed. All titles, people and venues are fictional. In production this
  * file is replaced by API responses with the same shapes (see api/repository).
  */
-export const cinemas: Cinema[] = [
-  {
-    id: 'cinema-iraq-baghdad',
-    name: 'Iraqi Cinema — Baghdad',
-    city: 'Baghdad',
-    cityAr: 'بغداد',
-    address: 'Al-Mansour, Baghdad, Iraq',
-    addressAr: 'المنصور، بغداد، العراق',
-    hallIds: ['hall-bgd-01', 'hall-bgd-02', 'hall-bgd-vip'],
+type RowSpec = Hall['rows'][number]
+const rows = (specs: [string, RowSpec['type'], number, number[]?][]): RowSpec[] => specs.map(([label, type, count, disabled]) => ({ label, type, count, disabled }))
+const L = 'ABCDEFGHIJKLMNOP'
+const block = (n: number, count: number, type: RowSpec['type'], from = 0) => Array.from({ length: n }, (_, i) => [L[from + i], type, count] as [string, RowSpec['type'], number])
+
+/**
+ * Hall templates by class. The classes come from Iraqi Cinema's own list of
+ * halls; seat counts and layouts are DEMO placeholders until real plans are
+ * supplied (replace by editing these templates or loading real data).
+ */
+const TEMPLATES: Record<Hall['hallClass'], { name: string; nameAr: string; aisleAfter: number; rows: RowSpec[] }> = {
+  regular: {
+    name: 'Regular', nameAr: 'عادية', aisleAfter: 6,
+    rows: rows([['A', 'standard', 12, [1, 12]], ...block(5, 12, 'standard', 1), ...block(3, 12, 'premium', 6), ['J', 'couple', 6]]),
   },
-  {
-    id: 'cinema-iraq-basra',
-    name: 'Iraqi Cinema — Basra',
-    city: 'Basra',
-    cityAr: 'البصرة',
-    address: 'Corniche, Basra, Iraq',
-    addressAr: 'الكورنيش، البصرة، العراق',
-    hallIds: ['hall-bsr-01'],
+  vip: {
+    name: 'VIP', nameAr: 'VIP', aisleAfter: 4,
+    rows: rows([...block(5, 8, 'premium'), ['F', 'couple', 4]]),
   },
-  {
-    id: 'cinema-iraq-erbil',
-    name: 'Iraqi Cinema — Erbil',
-    city: 'Erbil',
-    cityAr: 'أربيل',
-    address: 'Family Mall, Erbil, Iraq',
-    addressAr: 'فاميلي مول، أربيل، العراق',
-    hallIds: ['hall-erb-01'],
+  gold: {
+    name: 'Gold Class', nameAr: 'غولد كلاس', aisleAfter: 3,
+    rows: rows([...block(4, 6, 'premium'), ['E', 'couple', 3]]),
   },
+  atmos: {
+    name: 'Dolby Atmos', nameAr: 'أتموس', aisleAfter: 7,
+    rows: rows([['A', 'standard', 14, [1, 14]], ...block(4, 14, 'standard', 1), ...block(4, 14, 'premium', 5), ['J', 'couple', 6]]),
+  },
+  max: {
+    name: 'MAX', nameAr: 'ماكس', aisleAfter: 7,
+    rows: rows([['A', 'standard', 14, [1, 14]], ...block(5, 14, 'standard', 1), ...block(4, 14, 'premium', 6), ['K', 'couple', 6]]),
+  },
+  imax: {
+    name: 'I MAX', nameAr: 'آي ماكس', aisleAfter: 8,
+    rows: rows([['A', 'standard', 16, [1, 16]], ...block(5, 16, 'standard', 1), ...block(5, 16, 'premium', 6), ['L', 'couple', 7]]),
+  },
+  outdoor: {
+    name: 'Outdoor', nameAr: 'سينما مفتوحة', aisleAfter: 7,
+    rows: rows([...block(6, 14, 'standard')]),
+  },
+}
+
+const venue = (slug: string, name: string, nameAr: string, city: string, cityAr: string, classes: Hall['hallClass'][]) => ({ slug, name, nameAr, city, cityAr, classes })
+
+/** Venues from Iraqi Cinema's Linktree. Hall assignment per venue is demo data. */
+const VENUES = [
+  venue('iraq-mall', 'Iraq Mall', 'العراق مول', 'Baghdad', 'بغداد', ['regular', 'vip', 'gold', 'atmos', 'imax', 'max']),
+  venue('jadriya-mall', 'Jadriya Mall', 'الجادرية مول', 'Baghdad', 'بغداد', ['regular', 'vip']),
+  venue('dream-city', 'Dream City Mall', 'دريم سيتي مول', 'Baghdad', 'بغداد', ['regular', 'vip', 'atmos']),
+  venue('dijlah-village', 'Dijlah Village', 'قرية دجلة', 'Baghdad', 'بغداد', ['regular', 'vip', 'outdoor']),
+  venue('baghdad-boulevard', 'Baghdad Boulevard', 'بغداد بوليفارد', 'Baghdad', 'بغداد', ['regular', 'vip', 'max']),
+  venue('baghdad-mall', 'Baghdad Mall', 'بغداد مول', 'Baghdad', 'بغداد', ['regular', 'vip']),
+  venue('amiria-mall', 'Amiria Mall', 'مول العامرية', 'Baghdad', 'بغداد', ['regular']),
+  venue('alharith-mall', 'Alharith Mall', 'مول الحارث', 'Baghdad', 'بغداد', ['regular', 'vip']),
+  venue('almansour-mall', 'Almansour Mall', 'مول المنصور', 'Baghdad', 'بغداد', ['regular', 'vip', 'gold']),
+  venue('babylon-mall', 'Babylon Mall', 'بابلون مول', 'Baghdad', 'بغداد', ['regular', 'vip']),
+  venue('zayoona-mall', 'Zayoona Mall', 'مول زيونة', 'Baghdad', 'بغداد', ['regular']),
+  venue('cairo-mall', 'Cairo Mall', 'مول القاهرة', 'Baghdad', 'بغداد', ['regular', 'vip']),
 ]
 
-export const halls: Hall[] = [
-  {
-    id: 'hall-bgd-01',
-    cinemaId: 'cinema-iraq-baghdad',
-    name: 'Hall 01',
-    nameAr: 'القاعة 01',
-    hallClass: 'standard',
-    aisleAfter: 6,
-    rows: [
-      { label: 'A', type: 'standard', count: 12, disabled: [1, 12] },
-      { label: 'B', type: 'standard', count: 12 },
-      { label: 'C', type: 'standard', count: 12 },
-      { label: 'D', type: 'standard', count: 12 },
-      { label: 'E', type: 'standard', count: 12 },
-      { label: 'F', type: 'standard', count: 12 },
-      { label: 'G', type: 'premium', count: 12 },
-      { label: 'H', type: 'premium', count: 12 },
-      { label: 'I', type: 'premium', count: 12, disabled: [6] },
-      { label: 'J', type: 'couple', count: 6 },
-    ],
-  },
-  {
-    id: 'hall-bgd-02',
-    cinemaId: 'cinema-iraq-baghdad',
-    name: 'Hall 02',
-    nameAr: 'القاعة 02',
-    hallClass: 'premium',
-    aisleAfter: 7,
-    rows: [
-      { label: 'A', type: 'standard', count: 14, disabled: [1, 14] },
-      { label: 'B', type: 'standard', count: 14 },
-      { label: 'C', type: 'standard', count: 14 },
-      { label: 'D', type: 'standard', count: 14 },
-      { label: 'E', type: 'standard', count: 14 },
-      { label: 'F', type: 'premium', count: 14 },
-      { label: 'G', type: 'premium', count: 14 },
-      { label: 'H', type: 'premium', count: 14 },
-      { label: 'I', type: 'premium', count: 14 },
-      { label: 'J', type: 'couple', count: 6 },
-    ],
-  },
-  {
-    id: 'hall-bgd-vip',
-    cinemaId: 'cinema-iraq-baghdad',
-    name: 'Hall 03 · VIP',
-    nameAr: 'القاعة 03 · VIP',
-    hallClass: 'vip',
-    aisleAfter: 4,
-    rows: [
-      { label: 'A', type: 'premium', count: 8 },
-      { label: 'B', type: 'premium', count: 8 },
-      { label: 'C', type: 'premium', count: 8 },
-      { label: 'D', type: 'premium', count: 8 },
-      { label: 'E', type: 'premium', count: 8 },
-      { label: 'F', type: 'couple', count: 4 },
-    ],
-  },
-  {
-    id: 'hall-bsr-01',
-    cinemaId: 'cinema-iraq-basra',
-    name: 'Hall 01',
-    nameAr: 'القاعة 01',
-    hallClass: 'standard',
-    aisleAfter: 6,
-    rows: [
-      { label: 'A', type: 'standard', count: 12, disabled: [1, 12] },
-      { label: 'B', type: 'standard', count: 12 },
-      { label: 'C', type: 'standard', count: 12 },
-      { label: 'D', type: 'standard', count: 12 },
-      { label: 'E', type: 'standard', count: 12 },
-      { label: 'F', type: 'premium', count: 12 },
-      { label: 'G', type: 'premium', count: 12 },
-      { label: 'H', type: 'couple', count: 6 },
-    ],
-  },
-  {
-    id: 'hall-erb-01',
-    cinemaId: 'cinema-iraq-erbil',
-    name: 'Hall 01',
-    nameAr: 'القاعة 01',
-    hallClass: 'premium',
-    aisleAfter: 6,
-    rows: [
-      { label: 'A', type: 'standard', count: 12 },
-      { label: 'B', type: 'standard', count: 12 },
-      { label: 'C', type: 'standard', count: 12 },
-      { label: 'D', type: 'standard', count: 12 },
-      { label: 'E', type: 'premium', count: 12 },
-      { label: 'F', type: 'premium', count: 12 },
-      { label: 'G', type: 'premium', count: 12 },
-      { label: 'H', type: 'couple', count: 6 },
-    ],
-  },
-]
+export const halls: Hall[] = VENUES.flatMap((v) => {
+  const counters: Partial<Record<Hall['hallClass'], number>> = {}
+  return v.classes.map((c, i) => {
+    const t = TEMPLATES[c]
+    counters[c] = (counters[c] ?? 0) + 1
+    return {
+      id: `hall-${v.slug}-${c}`,
+      cinemaId: `cinema-${v.slug}`,
+      name: `Hall ${String(i + 1).padStart(2, '0')} · ${t.name}`,
+      nameAr: `القاعة ${String(i + 1).padStart(2, '0')} · ${t.nameAr}`,
+      hallClass: c,
+      aisleAfter: t.aisleAfter,
+      rows: t.rows,
+    }
+  })
+})
+
+export const cinemas: Cinema[] = VENUES.map((v) => ({
+  id: `cinema-${v.slug}`,
+  name: v.name,
+  nameAr: v.nameAr,
+  city: v.city,
+  cityAr: v.cityAr,
+  address: `${v.name}, ${v.city}, Iraq`,
+  addressAr: `${v.nameAr}، ${v.cityAr}، العراق`,
+  hallIds: halls.filter((h) => h.cinemaId === `cinema-${v.slug}`).map((h) => h.id),
+}))
 
 export const movies: Movie[] = [
   {
