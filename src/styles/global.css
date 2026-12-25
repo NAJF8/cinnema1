@@ -830,3 +830,14 @@ html:has(.ck) .header { display: none; }
 
 .lang__short { display: none; }
 @media (max-width: 520px) { .lang__full { display: none; } .lang__short { display: inline; font-weight: 700; } .header .lang { min-width: 38px; padding-inline: 8px; } }
+
+/* Tickets page */
+.tktabs { display: inline-grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--line-strong); border-radius: 999px; }
+.tktabs button { min-height: 44px; min-width: 120px; padding-inline: 18px; border-radius: 999px; font-weight: 600; color: var(--paper-dim); display: inline-flex; gap: 8px; align-items: center; justify-content: center; }
+.tktabs button[aria-selected='true'] { background: var(--paper); color: var(--ink-0); }
+.tkrow > div:nth-child(2) { display: grid; gap: 2px; min-width: 0; }
+.tkrow__when { font-style: normal; font-size: 13px; font-weight: 600; color: #7fd28f; }
+.tkrow--next { border-color: var(--red); background: rgba(229, 66, 63, 0.07); }
+.tkrow--past { opacity: 0.6; }
+.tkrow--past:hover { opacity: 1; }
+.tkrow .hbadge { justify-self: start; width: fit-content; }

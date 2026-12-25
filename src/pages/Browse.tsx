@@ -25,7 +25,7 @@ export default function Browse() {
 
   const list = useMemo(() => {
     if (movies.status !== 'ready') return []
-    if (tab === 'soon') return movies.data.filter((m) => m.status === 'coming_soon')
+    if (tab === 'soon') return movies.data.filter((m) => m.status === 'coming_soon').sort((x, y) => x.releaseDate.localeCompare(y.releaseDate))
     const now = movies.data.filter((m) => m.status === 'now_showing')
     if (shows.status !== 'ready') return now
     const byMovie = new Map<string, string[]>()
