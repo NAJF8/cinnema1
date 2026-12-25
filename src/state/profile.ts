@@ -26,6 +26,7 @@ interface State {
   profile: Profile | null
   create: (name: string, phone: string) => void
   clear: () => void
+  rename: (name: string) => void
   setAvatar: (dataUrl: string | null) => void
 }
 
@@ -37,6 +38,17 @@ export const useProfile = create<State>((set) => ({
     localStorage.setItem(KEY, JSON.stringify(profile))
     set({ profile })
   },
+  rename: (name) =>
+    set((s) => {
+      if (!s.profile) return s
+      const profile = { ...s.profile, name: name.trim() }
+      try {
+        localStorage.setItem(KEY, JSON.stringify(profile))
+      } catch {
+        return s
+      }
+      return { profile }
+    }),
   clear: () => {
     localStorage.removeItem(KEY)
     set({ profile: null })

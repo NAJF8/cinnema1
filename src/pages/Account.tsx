@@ -9,10 +9,22 @@ import { REWARDS, spentPoints, useVouchers, vouchersOf } from '../state/vouchers
 import { Footer, PageFade } from '../components/Chrome'
 import { formatIQD } from '../lib/format'
 import { fileToAvatar } from '../lib/avatar'
+import { Dialog } from '../components/BottomSheet'
 
 export default function Account() {
-  const { t, lang, setLang } = useI18n()
-  const { profile, create, clear, setAvatar } = useProfile()
+  const { t, lang } = useI18n()
+  const { profile, create, clear, setAvatar, rename } = useProfile()
+  const [editing, setEditing] = useState(false)
+  const [editName, setEditName] = useState('')
+  const [editErr, setEditErr] = useState(false)
+  const [signOut, setSignOut] = useState(false)
+  const saveName = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (editName.trim().length < 2) return setEditErr(true)
+    rename(editName)
+    setEditing(false)
+    setEditErr(false)
+  }
   const [photoErr, setPhotoErr] = useState(false)
   const onPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]
@@ -110,6 +122,32 @@ export default function Account() {
               {photoErr && <span className="err" role="alert">{t('photo_err')}</span>}
             </div>
 
+            <section className="accsec accme" aria-labelledby="acc-me">
+              <h2 id="acc-me">{t('acc_details')}</h2>
+              {editing ? (
+                <form className="accme__edit" onSubmit={saveName} noValidate>
+                  <div className="field">
+                    <label htmlFor="en">{t('full_name')}</label>
+                    <input id="en" autoComplete="name" value={editName} onChange={(e) => setEditName(e.target.value)} aria-invalid={editErr} autoFocus />
+                    {editErr && <span className="err">{t('err_name')}</span>}
+                  </div>
+                  <div className="setbtns">
+                    <button className="btn btn--red" type="submit">{t('save')}</button>
+                    <button className="btn btn--ghost" type="button" onClick={() => { setEditing(false); setEditErr(false) }}>{t('cancel')}</button>
+                  </div>
+                </form>
+              ) : (
+                <dl className="accme__rows">
+                  <div><dt>{t('full_name')}</dt><dd>{profile.name}</dd></div>
+                  <div><dt>{t('phone')}</dt><dd className="num" dir="ltr">{profile.phone}</dd></div>
+                  <div><dt>{t('acc_member')}</dt><dd className="num" dir="ltr">{profile.memberId}</dd></div>
+                  <div><dt>{t('acc_since')}</dt><dd>{new Date(profile.since).toLocaleDateString(lang === 'ar' ? 'ar-IQ-u-nu-latn' : 'en-GB', { month: 'long', year: 'numeric' })}</dd></div>
+                </dl>
+              )}
+              {!editing && <button type="button" className="btn btn--ghost accme__btn" onClick={() => { setEditName(profile.name); setEditing(true) }}>{t('acc_edit')}</button>}
+              <p className="accsec__note">{t('acc_phone_fixed')}</p>
+            </section>
+
             <section className="accsec" aria-labelledby="acc-stats">
               <h2 id="acc-stats">{t('acc_stats')}</h2>
               <div className="stats">
@@ -151,8 +189,8 @@ export default function Account() {
               )}
             </section>
 
-            <section className="accsec" aria-labelledby="acc-hist">
-              <h2 id="acc-hist">{t('history_title')}</h2>
+            <details className="accsec accfold">
+              <summary>{t('history_title')}</summary>
               {history.length === 0 ? <p className="accsec__note">{t('history_empty')}</p> : (
                 <ul className="hist">
                   {history.map((h) => (
@@ -163,10 +201,10 @@ export default function Account() {
                   ))}
                 </ul>
               )}
-            </section>
+            </details>
 
-            <section className="accsec" aria-labelledby="acc-tiers">
-              <h2 id="acc-tiers">{t('tiers_title')}</h2>
+            <details className="accsec accfold">
+              <summary>{t('tiers_title')}</summary>
               <ol className="tiers">
                 {TIERS.map((tr, i) => (
                   <li key={tr.id} className={L?.tier === tr.id ? 'is-on' : ''}>
@@ -176,22 +214,18 @@ export default function Account() {
                 ))}
               </ol>
               <p className="accsec__note"><b>{t('how_points')}</b> {t('how_points_d')}</p>
-            </section>
+            </details>
           </>
         )}
 
         <ul className="xlist">
           <li className="xrow"><span><b>{t('fav_title')}</b></span><Link to="/favorites" className="chip num">{t('fav_open')}</Link></li>
           <li className="xrow"><span><b>{t('settings_title')}</b></span><Link to="/settings" className="chip num">{t('fav_open')}</Link></li>
-          <li className="xrow">
-            <span><b>{t('language')}</b></span>
-            <div className="seg" role="radiogroup" aria-label={t('language')}>
-              <button role="radio" aria-checked={lang === 'ar'} className="opt" onClick={() => setLang('ar')}>العربية</button>
-              <button role="radio" aria-checked={lang === 'en'} className="opt" onClick={() => setLang('en')}>English</button>
-            </div>
-          </li>
         </ul>
-        {profile && <button className="btn btn--ghost btn--block" onClick={clear}>{t('sign_out')}</button>}
+        {profile && <button className="btn btn--ghost btn--block" onClick={() => setSignOut(true)}>{t('sign_out')}</button>}
+        <Dialog open={signOut} title={t('sign_out')} onClose={() => setSignOut(false)} actions={<><button className="dlg-btn" onClick={() => setSignOut(false)}>{t('cancel')}</button><button className="dlg-btn dlg-btn--fill" onClick={() => { clear(); setSignOut(false) }}>{t('sign_out')}</button></>}>
+          {t('acc_signout_body')}
+        </Dialog>
         <p className="ck__demo">{t('account_demo')}</p>
       </div>
       <Footer />
