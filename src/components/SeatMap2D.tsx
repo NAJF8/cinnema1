@@ -16,13 +16,15 @@ interface Props {
   onActive: (id: string | null) => void
   screenLabel: string
   entranceLabel: string
+  /** Secondary overview under the 3D view: smaller cells, mirrors the main controls. */
+  compact?: boolean
 }
 
 /**
  * Accessible fallback / alternative to the 3D room. Every seat is a real
  * button with a full label, arrow-key navigation and shape-based states.
  */
-export function SeatMap2D({ seats, selected, onToggle, onActive, screenLabel, entranceLabel }: Props) {
+export function SeatMap2D({ seats, selected, onToggle, onActive, screenLabel, entranceLabel, compact }: Props) {
   const { t, lang } = useI18n()
   const kind = useSeatKind()
   const refs = useRef(new Map<string, HTMLButtonElement>())
@@ -63,8 +65,8 @@ export function SeatMap2D({ seats, selected, onToggle, onActive, screenLabel, en
   const status = (s: Seat) => (selected.has(s.id) ? 'selected' : s.status)
 
   return (
-    <div className="map2d" role="group" aria-label={t('map_a11y')}>
-      <div className="map2d__inner" style={{ minWidth: maxSlots * 24 + 56 }}>
+    <div className={`map2d ${compact ? 'map2d--compact' : ''}`} role="group" aria-label={t(compact ? 'mini_map' : 'map_a11y')}>
+      <div className="map2d__inner" style={compact ? undefined : { minWidth: maxSlots * 24 + 56 }}>
         <div className="screen2d" aria-hidden>
           <svg viewBox="0 0 400 54" preserveAspectRatio="none">
             <defs>
@@ -84,7 +86,7 @@ export function SeatMap2D({ seats, selected, onToggle, onActive, screenLabel, en
             const slots = first.rowSlots
             const offset = (maxSlots - slots) / 2
             return (
-              <div key={first.row} className="rowline" style={{ ['--cell' as string]: 'clamp(24px, 6.4vw, 38px)' }}>
+              <div key={first.row} className="rowline" style={{ ['--cell' as string]: compact ? 'clamp(11px, 2.9vw, 16px)' : 'clamp(24px, 6.4vw, 38px)' }}>
                 <span className="rowline__lab" aria-hidden>{first.row}</span>
                 <div className="rowline__seats">
                   {list.map((s) => {
@@ -111,6 +113,7 @@ export function SeatMap2D({ seats, selected, onToggle, onActive, screenLabel, en
                           onActive(s.id)
                           if (!disabled) onToggle(s)
                         }}
+                        tabIndex={compact ? -1 : undefined}
                         onKeyDown={(e) => onKey(e, s)}
                         onFocus={() => onActive(s.id)}
                       >
@@ -124,10 +127,10 @@ export function SeatMap2D({ seats, selected, onToggle, onActive, screenLabel, en
             )
           })}
         </div>
-        <div className="map2d__aisle" aria-hidden>
+        {!compact && <div className="map2d__aisle" aria-hidden>
           <span>{entranceLabel}</span>
           <span>{entranceLabel}</span>
-        </div>
+        </div>}
       </div>
     </div>
   )

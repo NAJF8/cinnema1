@@ -15,6 +15,7 @@ export interface HallCanvasProps {
   selected: ReadonlySet<string>
   activeId: string | null
   quality: 'high' | 'low'
+  houseLights: boolean
   labels: RoomLabels
   cmd: CameraCmd
   calloutRef: RefObject<HTMLDivElement | null>
@@ -33,7 +34,7 @@ export default function HallCanvas(props: HallCanvasProps) {
     <Canvas
       frameloop="demand"
       dpr={[1, high ? 2 : 1.25]}
-      camera={{ fov: VFOV, near: 0.1, far: 220, position: [0, 14, 40] }}
+      camera={{ fov: VFOV, near: 0.05, far: 220, position: [0, 14, 40] }}
       gl={{ antialias: high, powerPreference: 'high-performance', alpha: false }}
       onCreated={({ gl, scene }) => {
         scene.background = BG
@@ -50,7 +51,7 @@ export default function HallCanvas(props: HallCanvasProps) {
   )
 }
 
-function Scene({ seats, movie, selected, activeId, quality, labels, cmd, calloutRef, onPick, onHover }: HallCanvasProps) {
+function Scene({ seats, movie, selected, activeId, quality, houseLights, labels, cmd, calloutRef, onPick, onHover }: HallCanvasProps) {
   const { camera, gl, invalidate, size } = useThree()
   const cam = camera as THREE.PerspectiveCamera
   const layout = useMemo<HallLayout>(() => computeLayout(seats), [seats])
@@ -67,8 +68,19 @@ function Scene({ seats, movie, selected, activeId, quality, labels, cmd, callout
   const hoverRef = useRef<string | null>(null)
   const activeRef = useRef<string | null>(null)
   const selRef = useRef(selected)
+  const lightCur = useRef(1)
+  const lightTarget = useRef(1)
   const handlers = useRef({ onPick, onHover })
   handlers.current = { onPick, onHover }
+
+  useEffect(() => {
+    lightTarget.current = houseLights ? 1 : 0
+    invalidate()
+  }, [houseLights, invalidate])
+  useEffect(() => {
+    room.setLightLevel(lightCur.current)
+    invalidate()
+  }, [room, invalidate])
 
   // ---- default framing, derived from hall size and viewport aspect ------
   const frame = useMemo(() => {
@@ -161,18 +173,32 @@ function Scene({ seats, movie, selected, activeId, quality, labels, cmd, callout
     if (cmd.type === 'overview') {
       mode.current = 'overview'
       c.enabled = true
+      c.rotateSpeed = 0.7
+      c.enableZoom = true
+      c.enablePan = true
+      c.minDistance = 3.2
+      c.maxDistance = frame.d * 1.7
+      c.minPolarAngle = THREE.MathUtils.degToRad(12)
+      c.maxPolarAngle = THREE.MathUtils.degToRad(84)
       interacted.current = false
       goal.current = overviewGoal()
     } else {
       const p = layout.placements.find((q) => q.seat.id === cmd.seatId)
       if (!p) return
       mode.current = 'seat'
-      c.enabled = false
-      goal.current = {
-        pos: new THREE.Vector3(p.x, p.y + 1.28, p.z + 0.12),
-        target: room.screenCenter.clone().setX(p.x * 0.35),
-        fov: SEAT_FOV,
-      }
+      // First-person: orbit around a point a hair in front of the eye, inverted => look around.
+      const eye = new THREE.Vector3(p.x, p.y + 1.28, p.z + 0.12)
+      const look = room.screenCenter.clone().setX(p.x * 0.35)
+      const fwd = look.clone().sub(eye).normalize()
+      c.enabled = true
+      c.enableZoom = false
+      c.enablePan = false
+      c.rotateSpeed = -0.55
+      c.minDistance = 0.001
+      c.maxDistance = frame.d * 1.7 // tightened once the camera arrives
+      c.minPolarAngle = THREE.MathUtils.degToRad(58)
+      c.maxPolarAngle = THREE.MathUtils.degToRad(118)
+      goal.current = { pos: eye, target: eye.clone().addScaledVector(fwd, 0.1), fov: SEAT_FOV }
     }
     invalidate()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -304,12 +330,17 @@ function Scene({ seats, movie, selected, activeId, quality, labels, cmd, callout
         cam.fov = g.fov
         cam.updateProjectionMatrix()
         goal.current = null
+        if (mode.current === 'seat') c.maxDistance = 0.4
       }
       invalidate()
     }
     c.target.clamp(box.min, box.max)
-    if (c.enabled ? c.update(dt) : (cam.lookAt(c.target), false)) invalidate()
-    if (!c.enabled) cam.lookAt(c.target)
+    if (c.update(dt)) invalidate()
+    if (Math.abs(lightCur.current - lightTarget.current) > 0.003) {
+      lightCur.current += (lightTarget.current - lightCur.current) * (1 - Math.exp(-dt * 7))
+      room.setLightLevel(lightCur.current)
+      invalidate()
+    }
 
     if (animating.current) {
       animating.current = layer.step(dt)

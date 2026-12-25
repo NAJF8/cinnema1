@@ -86,25 +86,45 @@ export function blobTexture() {
   return tex(c)
 }
 
-/** Projected "film": soft vertical falloff tinted with the movie's key colour. */
+/** Projected "film still": layered dunes, low sun and letterbox bars, tinted by the movie's key colours. */
 export function screenTexture(hue: number, accentHue: number, label: string) {
-  const { c, g } = canvas(1024, 440)
-  const bg = g.createLinearGradient(0, 0, 0, 440)
-  bg.addColorStop(0, `hsl(${hue} 40% 62%)`)
-  bg.addColorStop(1, `hsl(${hue} 50% 28%)`)
-  g.fillStyle = bg
-  g.fillRect(0, 0, 1024, 440)
-  const gl = g.createRadialGradient(512, 300, 10, 512, 300, 420)
-  gl.addColorStop(0, `hsla(${accentHue} 90% 75% / 0.85)`)
-  gl.addColorStop(1, `hsla(${accentHue} 90% 60% / 0)`)
-  g.fillStyle = gl
-  g.fillRect(0, 0, 1024, 440)
-  g.fillStyle = 'rgba(255,255,255,0.55)'
-  g.font = '600 26px IBM Plex Sans, IBM Plex Sans Arabic, sans-serif'
+  const W = 1024
+  const H = 440
+  const { c, g } = canvas(W, H)
+  const sky = g.createLinearGradient(0, 0, 0, H)
+  sky.addColorStop(0, `hsl(${hue} 45% 18%)`)
+  sky.addColorStop(0.55, `hsl(${accentHue} 70% 52%)`)
+  sky.addColorStop(1, `hsl(${accentHue} 85% 72%)`)
+  g.fillStyle = sky
+  g.fillRect(0, 0, W, H)
+  const sun = g.createRadialGradient(660, 268, 6, 660, 268, 190)
+  sun.addColorStop(0, 'rgba(255,248,230,1)')
+  sun.addColorStop(0.18, `hsla(${accentHue} 100% 80% / .9)`)
+  sun.addColorStop(1, `hsla(${accentHue} 90% 60% / 0)`)
+  g.fillStyle = sun
+  g.fillRect(0, 0, W, H)
+  const layers = [
+    { y: 270, a: 38, col: `hsl(${hue} 40% 30%)`, f: 0.006 },
+    { y: 310, a: 30, col: `hsl(${hue} 42% 20%)`, f: 0.009 },
+    { y: 350, a: 24, col: `hsl(${hue} 45% 11%)`, f: 0.013 },
+  ]
+  layers.forEach((l, k) => {
+    g.fillStyle = l.col
+    g.beginPath()
+    g.moveTo(0, H)
+    for (let x = 0; x <= W; x += 8) g.lineTo(x, l.y + Math.sin(x * l.f + k * 2) * l.a + Math.sin(x * l.f * 2.7 + k) * l.a * 0.4)
+    g.lineTo(W, H)
+    g.fill()
+  })
+  g.fillStyle = '#000'
+  g.fillRect(0, 0, W, 34)
+  g.fillRect(0, H - 52, W, 52)
+  g.fillStyle = 'rgba(255,255,255,0.5)'
+  g.font = '600 22px IBM Plex Sans, IBM Plex Sans Arabic, sans-serif'
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  ;(g as unknown as { letterSpacing: string }).letterSpacing = '14px'
-  g.fillText(label, 512, 392)
+  ;(g as unknown as { letterSpacing: string }).letterSpacing = '12px'
+  g.fillText(label, W / 2, H - 26)
   return tex(c)
 }
 

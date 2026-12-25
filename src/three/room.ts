@@ -12,6 +12,8 @@ export interface RoomLabels {
 export interface Room {
   group: THREE.Group
   screenCenter: THREE.Vector3
+  /** 1 = house lights on, 0 = show mode (dim). */
+  setLightLevel: (level: number) => void
   dispose: () => void
 }
 
@@ -27,8 +29,9 @@ export function buildRoom(layout: HallLayout, movie: Movie, labels: RoomLabels, 
   const { zStart, zEnd, rows, maxY } = layout
 
   // ---- lights --------------------------------------------------------
-  group.add(new THREE.AmbientLight('#a9a4b3', 0.55))
-  group.add(new THREE.HemisphereLight('#c9d2ff', '#2a1b1b', 0.55))
+  const ambient = new THREE.AmbientLight('#a9a4b3', 0.55)
+  const hemi = new THREE.HemisphereLight('#c9d2ff', '#2a1b1b', 0.55)
+  group.add(ambient, hemi)
   const key = new THREE.DirectionalLight('#ffe8d2', 1.15)
   key.position.set(4, 22, zEnd + 8)
   key.target.position.set(0, 0, (zStart + zEnd) / 2)
@@ -170,6 +173,15 @@ export function buildRoom(layout: HallLayout, movie: Movie, labels: RoomLabels, 
   return {
     group,
     screenCenter: new THREE.Vector3(0, screenY, 0),
+    setLightLevel(l: number) {
+      const m = (off: number, on: number) => off + (on - off) * l
+      ambient.intensity = m(0.1, 0.55)
+      hemi.intensity = m(0.12, 0.55)
+      key.intensity = m(0.22, 1.15)
+      wash.intensity = m(95, 55)
+      stripMat.color.set('#8a5a3c').multiplyScalar(m(0.35, 1))
+      lightMat.color.set('#b96a3c').multiplyScalar(m(0.7, 1))
+    },
     dispose() {
       group.traverse((o) => {
         const m = o as THREE.Mesh

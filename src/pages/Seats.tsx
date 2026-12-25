@@ -12,7 +12,7 @@ import { formatDate, formatIQD, formatTime } from '../lib/format'
 import { Legend, SeatMap2D, useSeatKind } from '../components/SeatMap2D'
 import { SummaryBody, TotalRow, sortSeats } from '../components/Summary'
 import { ErrorBoundary, ErrorState, Loader } from '../components/Chrome'
-import { IconArrow, IconChevron, IconCube, IconEye, IconGrid, IconReset } from '../components/Icons'
+import { IconArrow, IconBulb, IconChevron, IconCube, IconEye, IconGrid, IconReset } from '../components/Icons'
 import type { CameraCmd } from '../three/HallCanvas'
 
 const HallCanvas = lazy(() => import('../three/HallCanvas'))
@@ -48,6 +48,8 @@ function SeatsView({ data }: { data: Awaited<ReturnType<typeof api.getSeatMap>> 
   const [sheet, setSheet] = useState(false)
   const [cmd, setCmd] = useState<CameraCmd>({ type: 'overview', nonce: 0 })
   const [seatView, setSeatView] = useState(false)
+  const [lights, setLights] = useState(true)
+  const [intro, setIntro] = useState(true)
   const [live, setLive] = useState('')
   const calloutRef = useRef<HTMLDivElement>(null)
   const activeTimer = useRef<number | null>(null)
@@ -61,7 +63,8 @@ function SeatsView({ data }: { data: Awaited<ReturnType<typeof api.getSeatMap>> 
 
   useEffect(() => {
     const tm = window.setTimeout(() => setHintShown(false), 6500)
-    return () => window.clearTimeout(tm)
+    const ti = window.setTimeout(() => setIntro(false), 3200)
+    return () => (window.clearTimeout(tm), window.clearTimeout(ti))
   }, [])
 
   const showToast = useCallback((msg: string) => {
@@ -158,6 +161,7 @@ function SeatsView({ data }: { data: Awaited<ReturnType<typeof api.getSeatMap>> 
                       selected={selected}
                       activeId={activeId}
                       quality={cap.tier}
+                      houseLights={lights}
                       labels={labels}
                       cmd={cmd}
                       calloutRef={calloutRef}
@@ -185,13 +189,32 @@ function SeatsView({ data }: { data: Awaited<ReturnType<typeof api.getSeatMap>> 
                     <IconReset width={18} height={18} />
                     <span className="sr-only">{t('reset_view')}</span>
                   </button>
+                  <button className="tool" onClick={() => setLights((v) => !v)} aria-pressed={!lights}>
+                    <IconBulb width={18} height={18} />
+                    <span>{lights ? t('lights_off') : t('lights_on')}</span>
+                  </button>
                   <button className="tool" onClick={seatView ? goOverview : goSeatView} aria-pressed={seatView}>
                     <IconEye width={18} height={18} />
                     <span>{seatView ? t('overview') : t('seat_view')}</span>
                   </button>
                 </div>
                 <AnimatePresence>
-                  {hintShown && (
+                  {intro && (
+                    <motion.div className="intro" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.7, ease }} aria-hidden>
+                      <h2 className="display">{t('intro_title')}</h2>
+                      <p>{t('intro_sub')}</p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+                <AnimatePresence>
+                  {seatView && (
+                    <motion.div key="sv" className="stage__hint stage__hint--top" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ delay: 0.9, duration: 0.5 }}>
+                      <span className="pill">{t('seat_hint')}</span>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+                <AnimatePresence>
+                  {hintShown && !seatView && !intro && (
                     <motion.div className="stage__hint" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ delay: 1.2, duration: 0.5 }}>
                       <span>{touch ? t('gesture_hint') : t('gesture_hint_desktop')}</span>
                     </motion.div>
@@ -215,6 +238,12 @@ function SeatsView({ data }: { data: Awaited<ReturnType<typeof api.getSeatMap>> 
           </div>
           <p className="sr-only" role="status" aria-live="polite">{live}</p>
         </div>
+
+        {mode === '3d' && (
+          <div className="minimap" aria-label={t('mini_map')}>
+            <SeatMap2D compact seats={seats} selected={selected} onToggle={(s) => pick(s.id, 'touch')} onActive={() => undefined} screenLabel={t('screen')} entranceLabel={t('entrance')} />
+          </div>
+        )}
 
         <aside className="side" aria-label={t('summary')}>
           <div className="sum">

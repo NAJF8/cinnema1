@@ -439,3 +439,24 @@ html[lang='ar'] .ticket dt { letter-spacing: 0; text-transform: none; font-size:
 }
 
 @media (min-width: 1400px) { .rail { margin-inline: 0; padding-inline: 0; } }
+
+/* ---------- seats: intro, pills, mini map ---------- */
+.intro { position: absolute; inset-inline: 0; top: 18%; z-index: 5; display: grid; gap: 8px; justify-items: center; text-align: center; padding-inline: 24px; pointer-events: none; text-shadow: 0 2px 24px rgba(0,0,0,.8); }
+.intro h2 { font-size: clamp(28px, 6vw, 52px); }
+.intro p { color: var(--paper-dim); font-size: 15px; }
+.stage__hint--top { top: 12px; bottom: auto; }
+.pill { background: var(--paper); color: var(--ink-0); padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.minimap { display: none; }
+@media (max-width: 959px) {
+  .seats__body { grid-template-rows: minmax(0, 1fr) auto; }
+  .minimap { display: block; position: relative; background: var(--ink-1); border-top: 1px solid var(--line); max-height: 36svh; overflow: hidden; }
+  .minimap .map2d { position: relative; inset: auto; padding: 8px 12px 10px; overflow: hidden; }
+  .minimap .map2d__inner { gap: 6px; width: min(100%, 420px); min-width: 0; }
+  .minimap .screen2d { height: 22px; margin-inline: 14%; }
+  .minimap .screen2d span { display: none; }
+  .minimap .rows { gap: 3px; }
+  .minimap .rowline { grid-template-columns: 12px 1fr 12px; gap: 3px; }
+  .minimap .rowline__lab { font-size: 9px; }
+  .minimap .seat2d { font-size: 0; border-radius: 4px 4px 2px 2px; }
+  .minimap .seat2d .ico { width: 70%; height: 70%; }
+}
