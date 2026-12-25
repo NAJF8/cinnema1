@@ -53,7 +53,23 @@ function ArtSvg({ movie, variant, className }: Props) {
       <rect width={w} height={h} fill={`url(#bg${uid})`} />
       <rect width={w} height={h} fill={`url(#glow${uid})`} />
       {motifs[motif]({ w, h, ac, ac2, fg, bg1 })}
+      {variant === 'poster' && <TitleBlock movie={movie} w={w} h={h} fg={fg} ac={ac} />}
     </svg>
+  )
+}
+
+/** Typographic title treatment so a poster without a licensed image still reads as a poster. */
+function TitleBlock({ movie, w, h, fg }: { movie: Movie; w: number; h: number; fg: string; ac?: string }) {
+  const [main, sub] = movie.title.split(/:\s*/)
+  const fit = (t: string, size: number) => (t.length * size * 0.52 > w * 0.84 ? { textLength: w * 0.84, lengthAdjust: 'spacingAndGlyphs' as const } : {})
+  const s1 = w * 0.13
+  const s2 = w * 0.075
+  return (
+    <g fontFamily="'Instrument Serif', 'IBM Plex Sans', serif" textAnchor="middle" fill="#fff">
+      <rect x="0" y={h * 0.66} width={w} height={h * 0.34} fill="url(#fade)" opacity="0" />
+      <text x={w / 2} y={h * 0.84} fontSize={s1} letterSpacing={w * 0.004} {...fit(main.toUpperCase(), s1)}>{main.toUpperCase()}</text>
+      {sub && <text x={w / 2} y={h * 0.84 + s2 * 1.5} fontSize={s2} fill={fg} letterSpacing={w * 0.01} {...fit(sub.toUpperCase(), s2)}>{sub.toUpperCase()}</text>}
+    </g>
   )
 }
 
