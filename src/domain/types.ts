@@ -28,6 +28,8 @@ export interface RowSpec {
   count: number
   /** Optional seat numbers that are physically unavailable (maintenance, pillar…). */
   disabled?: number[]
+  /** Seat numbers that are wheelchair spaces (no chair; priced as a standard seat). Adjacent seats become companion seats. */
+  accessible?: number[]
 }
 
 export interface Hall {
@@ -95,6 +97,10 @@ export interface Seat {
   rowIndex: number
   /** Seats in the row incl. aisle gap, used for centring. */
   rowSlots: number
+  /** Wheelchair space: no physical seat, a marked floor area. */
+  accessible?: boolean
+  /** Seat next to a wheelchair space, meant for the companion. */
+  companion?: boolean
 }
 
 export type PaymentMethod = 'cash' | 'card' | 'zaincash' | 'asiapay'

@@ -8,6 +8,7 @@ All data, payments and bookings are **fictional demo data** (no payment integrat
 - **Venues**: 12 cinemas, 7 hall classes (regular, vip, gold, atmos, max, imax, outdoor), each with its own 3D room. All seats are single. The selected venue is saved in localStorage and used everywhere.
 - **Per-venue lineups**: two headline films play at every venue; the rest vary by venue (`src/data/seed.ts`).
 - **Seat picker**: instanced 3D seats, view-from-seat, lights toggle, 2D mini map, seat-count stepper, auto-pick of adjacent seats, 5:00 hold timer.
+- **Accessible seating**: each hall has two wheelchair spaces beside the aisle in a middle row (`RowSpec.accessible`, seat numbers). They show as a blue floor marker in 3D and a wheelchair icon on the 2D map, are priced as standard seats, and the neighbouring seats are flagged as companion seats. The seat-view camera drops to wheelchair eye height.
 - **Ticket**: QR code, share as PNG (Web Share, or download as fallback), My tickets list.
 - **Loyalty** (Account tab): local demo profile and card, 1 point per 1,000 IQD, computed from local bookings.
 - **Extras**: demo food basket; it is not attached to bookings yet.
@@ -39,7 +40,7 @@ Route: `/embed/seats` — only the seat picker (no header/footer). The app keeps
     if (m.type === 'cinema:ready') ref.current.postMessage(JSON.stringify({ type: 'cinema:init', payload: config }))
     if (m.type === 'cinema:continue') goToPayment(m.seats, m.total) }} />
 ```
-`config` (see `src/lib/embed.ts`): `{ lang, maxSeats, movie:{title,arabicTitle}, cinemaName, hall:{name,hallClass,aisleAfter,rows:[{label,type,count,disabled?}]}, reserved:["F8"], prices:{standard,premium,couple} }`.
+`config` (see `src/lib/embed.ts`): `{ lang, maxSeats, movie:{title,arabicTitle}, cinemaName, hall:{name,hallClass,aisleAfter,rows:[{label,type,count,disabled?,accessible?}]}, reserved:["F8"], prices:{standard,premium,couple} }`.
 Events to the host: `cinema:ready`, `cinema:selection {seats,total}`, `cinema:continue {seats,total}` via `ReactNativeWebView.postMessage`, iOS `webkit.messageHandlers.cinemaBridge`, Android `CinemaBridge.postMessage`, or `window.parent.postMessage` (iframe/Flutter web). Native can also call `window.CinemaSeats.init(config)`.
 
 ## Demo-only / not production

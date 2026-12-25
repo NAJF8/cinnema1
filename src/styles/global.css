@@ -721,3 +721,9 @@ html:has(.ck) .header { display: none; }
 .favpage { padding-block: 28px 56px; }
 .favgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; margin-top: 20px; }
 @media (prefers-reduced-motion: reduce) { .favbtn { transition: none; } }
+
+/* Wheelchair spaces + companion seats */
+.seat2d[data-type='accessible'][data-status='available'] { background: #1b4f8f; border: 1px solid #5b9be0; color: #fff; border-radius: 8px; }
+.seat2d[data-type='accessible'][data-status='available']:hover { background: #2563b0; }
+.seat2d[data-companion='true'][data-status='available'] { box-shadow: inset 0 -3px 0 #5b9be0; }
+.seat2d[data-type='accessible'][data-status='reserved'] { background: repeating-linear-gradient(135deg, #14202e 0 4px, #1a2a3c 4px 8px); }

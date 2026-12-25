@@ -164,3 +164,32 @@ export function exitSign(label: string) {
   g.fillText(label, 128, 50)
   return tex(c)
 }
+
+/** Blue floor marker with the wheelchair pictogram. */
+export function wheelchairTexture() {
+  const { c, g } = canvas(256, 256)
+  g.fillStyle = '#1b5fb0'
+  g.beginPath()
+  g.roundRect(18, 18, 220, 220, 44)
+  g.fill()
+  g.strokeStyle = '#ffffff'
+  g.fillStyle = '#ffffff'
+  g.lineWidth = 15
+  g.lineCap = 'round'
+  g.lineJoin = 'round'
+  g.beginPath()
+  g.arc(122, 62, 17, 0, Math.PI * 2)
+  g.fill()
+  g.beginPath()
+  g.moveTo(122, 96)
+  g.lineTo(122, 150)
+  g.lineTo(172, 150)
+  g.lineTo(194, 200)
+  g.moveTo(98, 122)
+  g.lineTo(150, 122)
+  g.stroke()
+  g.beginPath()
+  g.arc(112, 168, 42, -Math.PI * 0.35, Math.PI * 1.1)
+  g.stroke()
+  return tex(c)
+}

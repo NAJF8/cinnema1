@@ -2,11 +2,11 @@ import { useMemo, useRef } from 'react'
 import type { Seat } from '../domain/types'
 import { useI18n } from '../i18n'
 import { formatIQD } from '../lib/format'
-import { IconCheck, IconUsers, IconX } from './Icons'
+import { IconAccessible, IconCheck, IconUsers, IconX } from './Icons'
 
 export function useSeatKind() {
   const { t } = useI18n()
-  return (type: Seat['type']) => (type === 'premium' ? t('seat_premium') : type === 'couple' ? t('seat_couple') : t('seat_standard'))
+  return (s: Pick<Seat, 'type' | 'accessible' | 'companion'>) => (s.accessible ? t('seat_accessible') : s.companion ? `${s.type === 'premium' ? t('seat_premium') : t('seat_standard')} · ${t('seat_companion')}` : s.type === 'premium' ? t('seat_premium') : s.type === 'couple' ? t('seat_couple') : t('seat_standard'))
 }
 
 interface Props {
@@ -104,9 +104,10 @@ export function SeatMap2D({ seats, selected, onToggle, onActive, screenLabel, en
                         type="button"
                         className="seat2d"
                         data-status={st}
-                        data-type={s.type}
+                        data-type={s.accessible ? 'accessible' : s.type}
+                        data-companion={s.companion || undefined}
                         style={{ left: `calc(${left}% + 1.5px)`, width: `calc(${width}% - 3px)` }}
-                        aria-label={t('seat_a11y', s.id, kind(s.type), st === 'selected' ? t('selected') : t(s.status), formatIQD(s.price, lang))}
+                        aria-label={t('seat_a11y', s.id, kind(s), st === 'selected' ? t('selected') : t(s.status), formatIQD(s.price, lang))}
                         aria-pressed={disabled ? undefined : st === 'selected'}
                         aria-disabled={disabled || undefined}
                         onClick={() => {
@@ -117,7 +118,7 @@ export function SeatMap2D({ seats, selected, onToggle, onActive, screenLabel, en
                         onKeyDown={(e) => onKey(e, s)}
                         onFocus={() => onActive(s.id)}
                       >
-                        {st === 'selected' ? <IconCheck className="ico" strokeWidth={3} /> : st === 'reserved' ? <IconX className="ico" strokeWidth={2.4} /> : st === 'disabled' ? null : s.type === 'couple' ? <IconUsers className="ico" strokeWidth={2} /> : <span className="num">{s.number}</span>}
+                        {st === 'selected' ? <IconCheck className="ico" strokeWidth={3} /> : st === 'reserved' ? <IconX className="ico" strokeWidth={2.4} /> : st === 'disabled' ? null : s.accessible ? <IconAccessible className="ico" strokeWidth={2.2} /> : s.type === 'couple' ? <IconUsers className="ico" strokeWidth={2} /> : <span className="num">{s.number}</span>}
                       </button>
                     )
                   })}
@@ -152,6 +153,7 @@ export function Legend() {
       {item('', t('selected'), 'selected', 'standard', <IconCheck className="ico" strokeWidth={3} />)}
       {item('', t('reserved'), 'reserved', 'standard', <IconX className="ico" strokeWidth={2.4} />)}
       {item('', t('premium'), 'available', 'premium')}
+      {item('', t('seat_accessible_short'), 'available', 'accessible', <IconAccessible className="ico" strokeWidth={2.2} />)}
     </ul>
   )
 }

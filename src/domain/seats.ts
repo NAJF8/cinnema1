@@ -20,13 +20,17 @@ export function buildSeats(hall: Hall, reservedIds: ReadonlySet<string>): Seat[]
       const gap = i > aisle && aisle > 0 ? 1 : 0
       const col = (couple ? (i - 1) * 2 : i - 1) + gap
       const disabled = row.disabled?.includes(i)
+      const accessible = !!row.accessible?.includes(i) && !disabled
+      const companion = !accessible && !disabled && !!row.accessible && (row.accessible.includes(i - 1) || row.accessible.includes(i + 1))
       seats.push({
         id,
         row: row.label,
         number: i,
         type: row.type,
         status: disabled ? 'disabled' : reservedIds.has(id) ? 'reserved' : 'available',
-        price: seatPrice(row.type, hall.hallClass),
+        price: seatPrice(accessible ? 'standard' : row.type, hall.hallClass),
+        ...(accessible ? { accessible: true } : {}),
+        ...(companion ? { companion: true } : {}),
         col,
         span: couple ? 2 : 1,
         rowIndex,
@@ -46,7 +50,8 @@ export function demoReserved(hall: Hall, showtimeId: string): Set<string> {
     const rowWeight = 0.7 + 0.6 * Math.sin((Math.PI * (ri + 1)) / (hall.rows.length + 1))
     for (let i = 1; i <= row.count; i++) {
       const centre = 1 - Math.abs(i - (row.count + 1) / 2) / row.count
-      if (rng() < density * rowWeight * (0.6 + centre * 0.8)) out.add(`${row.label}${i}`)
+      const p = density * rowWeight * (0.6 + centre * 0.8) * (row.accessible?.includes(i) ? 0.12 : 1)
+      if (rng() < p) out.add(`${row.label}${i}`)
     }
   })
   return out

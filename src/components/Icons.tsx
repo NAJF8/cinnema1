@@ -42,3 +42,5 @@ export const IconHeart = (p: P & { filled?: boolean }) => {
   const { filled, ...rest } = p
   return (<svg {...base} {...rest} fill={filled ? 'currentColor' : 'none'}><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.7a4.3 4.3 0 0 1 7.5 2.8c0 5.4-7.5 10-7.5 10Z" /></svg>)
 }
+
+export const IconAccessible = (p: P) => (<svg {...base} {...p}><circle cx="11" cy="4.6" r="1.7" fill="currentColor" stroke="none" /><path d="M11 8.2v5h5.2l2.4 5.3M8.4 11.3h5.3" /><path d="M8.3 13.2a4.7 4.7 0 1 0 6.4 5.6" /></svg>)

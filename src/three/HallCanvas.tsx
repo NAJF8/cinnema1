@@ -190,7 +190,7 @@ function Scene({ seats, movie, selected, activeId, quality, houseLights, hallCla
       if (!p) return
       mode.current = 'seat'
       // First-person: orbit around a point a hair in front of the eye, inverted => look around.
-      const eye = new THREE.Vector3(p.x, p.y + 1.55, p.z + 0.3)
+      const eye = new THREE.Vector3(p.x, p.y + (p.seat.accessible ? 1.2 : 1.55), p.z + 0.3)
       const look = room.screenCenter.clone().setX(p.x * 0.35)
       const fwd = look.clone().sub(eye).normalize()
       c.enabled = true

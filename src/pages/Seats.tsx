@@ -127,6 +127,7 @@ export function SeatsView({ data, embed }: { data: SeatMapData; embed?: EmbedHoo
         setLive(`${row.slice(start, start + count).map((x) => x.id).join(', ')} — ${t('selected')}`)
         return
       }
+      if (seat.accessible && !selected.has(seatId) && count === 1) showToast(t('accessible_tip'))
       if (!embed && !selected.has(seatId) && selected.size >= count && count < MAX_SEATS) setCount(selected.size + 1)
       const r = embed?.maxSeats && !selected.has(seatId) && selected.size >= embed.maxSeats ? 'limit' : toggle(seatId)
       if (r === 'limit') showToast(t('max_seats', embed?.maxSeats ?? MAX_SEATS))
@@ -245,7 +246,7 @@ export function SeatsView({ data, embed }: { data: SeatMapData; embed?: EmbedHoo
                   <AnimatePresence mode="wait">
                     {activeSeat && (
                       <motion.div key={activeSeat.id} className="callout__in" initial={{ opacity: 0, y: 6, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4 }} transition={{ duration: 0.22, ease }}>
-                        <b className="num">{activeSeat.id} — {kind(activeSeat.type).split(' (')[0]}</b>
+                        <b className="num">{activeSeat.id} — {kind(activeSeat).split(' (')[0]}</b>
                         <small>{activeSeat.status === 'available' ? (selected.has(activeSeat.id) ? t('selected') + ' · ' : '') + formatIQD(activeSeat.price, lang) : t(activeSeat.status)}</small>
                       </motion.div>
                     )}

@@ -54,7 +54,7 @@ export function SummaryBody({ data, onRemove, compact }: { data: SummaryData; on
                 className={`seatchip ${s.type === 'premium' ? 'seatchip--premium' : ''}`}
               >
                 <span>{s.id}</span>
-                <small>{kind(s.type).split(' (')[0]} · {formatIQD(s.price, lang)}</small>
+                <small>{kind(s).split(' (')[0]} · {formatIQD(s.price, lang)}</small>
                 {onRemove && (
                   <button type="button" aria-label={`${t('remove')} ${s.id}`} onClick={() => onRemove(s.id)}>
                     <IconX width={16} height={16} />

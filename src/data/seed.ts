@@ -9,6 +9,12 @@ const rows = (specs: [string, RowSpec['type'], number, number[]?][]): RowSpec[] 
 const L = 'ABCDEFGHIJKLMNOP'
 const block = (n: number, count: number, type: RowSpec['type'], from = 0) => Array.from({ length: n }, (_, i) => [L[from + i], type, count] as [string, RowSpec['type'], number])
 
+/** Two wheelchair spaces on either side of the aisle in a middle row (step-free access), companions beside them. */
+function withAccessible(rs: RowSpec[], aisleAfter: number): RowSpec[] {
+  const target = Math.floor(rs.length * 0.5)
+  return rs.map((r, i) => (i === target && r.type !== 'couple' && r.count > aisleAfter + 1 ? { ...r, accessible: [aisleAfter, aisleAfter + 1] } : r))
+}
+
 /**
  * Hall templates by class. The classes come from Iraqi Cinema's own list of
  * halls; seat counts and layouts are DEMO placeholders until real plans are
@@ -75,7 +81,7 @@ export const halls: Hall[] = VENUES.flatMap((v) => {
       nameAr: `القاعة ${String(i + 1).padStart(2, '0')} · ${t.nameAr}`,
       hallClass: c,
       aisleAfter: t.aisleAfter,
-      rows: t.rows,
+      rows: withAccessible(t.rows, t.aisleAfter),
     }
   })
 })

@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import type { SeatType } from '../domain/types'
 import type { HallLayout, Placement } from './layout'
 import { buildSeatGeometry } from './seatGeometry'
-import { blobTexture, checkTexture, crossTexture, glowTexture } from './textures'
+import { blobTexture, checkTexture, crossTexture, glowTexture, wheelchairTexture } from './textures'
 import { PITCH, SEAT_W } from './layout'
 
 const BASE: Record<SeatType, string> = { standard: '#736d68', premium: '#8d9299', couple: '#7a6e72' }
@@ -34,6 +34,8 @@ export class SeatsLayer {
   private glows: THREE.InstancedMesh
   private crosses: THREE.InstancedMesh
   private blobs: THREE.InstancedMesh
+  private wheel: THREE.InstancedMesh | null = null
+  private wheelLocal: number[] = []
   private sel: Float32Array
   private selT: Float32Array
   private hov: Float32Array
@@ -98,6 +100,14 @@ export class SeatsLayer {
     this.crosses = mk(crossTexture(), {}, n)
     this.crosses.renderOrder = 3
 
+    const acc = ps.filter((p) => p.seat.accessible)
+    if (acc.length) {
+      this.wheel = mk(wheelchairTexture(), { opacity: 1 }, acc.length)
+      this.wheel.renderOrder = 2
+      acc.forEach((p, k) => (this.wheelLocal[p.index] = k))
+      this.wheel.count = acc.length
+    }
+
     // static marks: blobs for every seat, crosses written when statuses are applied
     ps.forEach((p, i) => {
       _p.set(p.x, p.y + 0.02, p.z + 0.05)
@@ -154,6 +164,10 @@ export class SeatsLayer {
       if (m.instanceColor) m.instanceColor.needsUpdate = true
     }
     if (this.stripes) this.stripes.instanceMatrix.needsUpdate = true
+    if (this.wheel) {
+      this.wheel.instanceMatrix.needsUpdate = true
+      if (this.wheel.instanceColor) this.wheel.instanceColor.needsUpdate = true
+    }
     return moving
   }
 
@@ -164,7 +178,8 @@ export class SeatsLayer {
     const hov = this.hov[i]
     const ease = sel * sel * (3 - 2 * sel)
     const lift = ease * 0.2 + hov * 0.07
-    const sy = st === 'reserved' ? 0.8 : st === 'disabled' ? 0.34 : 1
+    const acc = !!p.seat.accessible
+    const sy = acc ? 0.0001 : st === 'reserved' ? 0.8 : st === 'disabled' ? 0.34 : 1
     _p.set(p.x, p.y + lift, p.z)
     _s.set(1, sy, 1)
     _m.compose(_p, _id, _s)
@@ -177,6 +192,17 @@ export class SeatsLayer {
       _c.copy(st === 'reserved' ? COLOR_RESERVED : COLOR_DISABLED)
     }
     mesh.setColorAt(k, _c)
+    if (acc && this.wheel) {
+      const pulse = 1 + 0.18 * ease + 0.06 * hov
+      _p.set(p.x, p.y + 0.035, p.z + 0.05)
+      _s.set(1.15 * pulse, 1.15 * pulse, 1)
+      _m.compose(_p, _flat, _s)
+      const wk = this.wheelLocal[i]
+      this.wheel.setMatrixAt(wk, _m)
+      const dim = st === 'available' ? 1 : 0.3
+      _c.setScalar(dim)
+      this.wheel.setColorAt(wk, _c)
+    }
     if (this.stripes && p.seat.type === 'premium') {
       _p.set(p.x, p.y + lift + (0.46 + 1.02 * sy) + 0.06 * sy, p.z + 0.5)
       _q.setFromEuler(new THREE.Euler(0.14, 0, 0))
@@ -192,7 +218,7 @@ export class SeatsLayer {
       const e = this.sel[p.index]
       if (e < 0.02) continue
       const lift = e * e * (3 - 2 * e) * 0.2 + this.hov[p.index] * 0.07
-      const top = p.seat.type === 'premium' ? 0.53 : 0.46
+      const top = p.seat.accessible ? 0.12 : p.seat.type === 'premium' ? 0.53 : 0.46
       _p.set(p.x, p.y + lift + top + 0.01, p.z - 0.06)
       _s.set(0.5 * e, 0.5 * e, 1)
       _m.compose(_p, _flat, _s)
@@ -222,6 +248,7 @@ export class SeatsLayer {
     this.crosses.dispose()
     this.blobs.dispose()
     this.stripes?.dispose()
+    this.wheel?.dispose()
   }
 }
 
