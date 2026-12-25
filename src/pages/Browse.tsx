@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { api } from '../api/repository'
 import { useAsync } from '../lib/useAsync'
 import { useI18n } from '../i18n'
@@ -15,7 +15,7 @@ import type { Movie } from '../domain/types'
 type Tab = 'now' | 'imax' | 'soon'
 
 export default function Browse() {
-  const { t, lang } = useI18n()
+  const { t } = useI18n()
   const { cinemaId, date, setDate } = useApp()
   const [tab, setTab] = useState<Tab>('now')
   const movies = useAsync(() => api.listMovies(), [])
@@ -33,21 +33,10 @@ export default function Browse() {
   }, [movies, shows, tab])
 
   if (movies.status === 'error') return <ErrorState onRetry={movies.reload} />
-  const feature = movies.status === 'ready' ? movies.data.find((m) => m.status === 'now_showing') : undefined
-  const fTitle = feature ? (lang === 'ar' ? feature.arabicTitle : feature.title) : ''
 
   return (
     <PageFade className="browse">
-      <section className="bhero" aria-label={fTitle}>
-        {feature && <Art movie={feature} variant="backdrop" />}
-        <div className="bhero__shade" />
-        {feature && (
-          <div className="bhero__txt container">
-            <h1 className="display">{fTitle}</h1>
-            <button className="btn btn--red bhero__cta" onClick={() => flow.open(feature)}>{t('book_now')}</button>
-          </div>
-        )}
-      </section>
+      {movies.status === 'ready' && <Hero movies={movies.data.filter((m) => m.status === 'now_showing')} onBook={flow.open} />}
 
       <div className="btabs" role="tablist" aria-label={t('nav_movies')}>
         <button role="tab" aria-selected={tab === 'soon'} onClick={() => setTab('soon')}>{t('coming_soon')}</button>
@@ -87,5 +76,66 @@ function PosterTile({ movie, index, onShowtimes }: { movie: Movie; index: number
       {movie.durationMin > 0 && <p className="ptile__meta num">{formatDuration(movie.durationMin, lang)}</p>}
       {!soon && <button className="btn btn--red ptile__btn" onClick={onShowtimes}>{t('showtimes_btn')}</button>}
     </motion.article>
+  )
+}
+
+function Hero({ movies, onBook }: { movies: Movie[]; onBook: (m: Movie) => void }) {
+  const { t, lang } = useI18n()
+  const reduce = useReducedMotion()
+  const [i, setI] = useState(0)
+  const [dir, setDir] = useState(1)
+  const [hold, setHold] = useState(false)
+  const n = movies.length
+  const go = (to: number, d: number) => { setDir(d); setI((to + n) % n) }
+  useEffect(() => {
+    if (reduce || hold || n < 2) return
+    const id = window.setInterval(() => { if (!document.hidden) go(i + 1, 1) }, 5000)
+    return () => window.clearInterval(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i, hold, reduce, n])
+  if (!n) return null
+  const m = movies[i]
+  const title = lang === 'ar' ? m.arabicTitle : m.title
+  const rtl = lang === 'ar'
+  return (
+    <section className="bhero" aria-roledescription="carousel" aria-label={t('now_showing')} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
+      <AnimatePresence initial={false} custom={dir} mode="popLayout">
+        <motion.div
+          key={m.id}
+          className="bhero__slide"
+          custom={dir}
+          initial={{ opacity: 0, x: reduce ? 0 : (rtl ? -1 : 1) * dir * 40 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: reduce ? 0 : (rtl ? 1 : -1) * dir * 40 }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          drag={n > 1 ? 'x' : false}
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.25}
+          onDragStart={() => setHold(true)}
+          onDragEnd={(_, info) => {
+            setHold(false)
+            if (Math.abs(info.offset.x) > 50) go(i + (info.offset.x < 0 ? 1 : -1) * (rtl ? -1 : 1), info.offset.x < 0 ? 1 : -1)
+          }}
+          role="group"
+          aria-roledescription="slide"
+          aria-label={`${i + 1} / ${n}`}
+        >
+          <div className="bhero__bg" aria-hidden><Art movie={m} variant="poster" /></div>
+          <div className="bhero__shade" />
+          <div className="bhero__row container">
+            <Link to={`/movie/${m.id}`} className="bhero__poster" aria-label={title}><Art movie={m} variant="poster" /></Link>
+            <div className="bhero__txt">
+              <h2 className="display">{title}</h2>
+              <button className="btn btn--red bhero__cta" onClick={() => onBook(m)}>{t('book_now')}</button>
+            </div>
+          </div>
+        </motion.div>
+      </AnimatePresence>
+      <div className="bhero__dots">
+        {movies.map((x, k) => (
+          <button key={x.id} aria-label={`${k + 1} / ${n}`} aria-current={k === i} onClick={() => go(k, k > i ? 1 : -1)}><i /></button>
+        ))}
+      </div>
+    </section>
   )
 }

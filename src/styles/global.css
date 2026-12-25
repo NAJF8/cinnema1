@@ -552,9 +552,6 @@ html.embed body { overscroll-behavior: none; }
 .bhero { position: relative; height: clamp(170px, 30vw, 300px); overflow: hidden; }
 .bhero > svg, .bhero > div:first-child { position: absolute; inset: 0; width: 100%; height: 100%; }
 .bhero__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 11, 12, 0.1) 30%, var(--ink-0)); }
-.bhero__txt { position: absolute; inset-inline: 0; bottom: 14px; display: flex; align-items: end; justify-content: space-between; gap: 12px; }
-.bhero__txt h1 { font-size: clamp(26px, 5vw, 54px); margin: 0; line-height: 1.05; }
-.bhero__cta { min-height: 40px; padding-inline: 18px; font-size: 13px; flex: none; }
 .btabs { display: grid; grid-template-columns: 1fr 1fr 1fr; border-bottom: 1px solid var(--line); position: sticky; top: var(--header-h); z-index: 20; background: var(--ink-0); max-width: 720px; margin-inline: auto; }
 .btabs button { min-height: 48px; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute); position: relative; }
 .btabs button[aria-selected='true'] { color: var(--paper); }
@@ -644,3 +641,19 @@ html[dir='ltr'] .backbtn__ico { transform: scaleX(-1); }
 .ck__demo { text-align: center; color: var(--mute); font-size: 12px; margin: 0; }
 html:has(.ck) .header { display: none; }
 @media (min-width: 960px) { html:has(.ck) .header { display: block; } }
+
+/* hero carousel */
+.bhero { height: clamp(210px, 28vw, 300px); touch-action: pan-y; }
+.bhero__slide { position: absolute; inset: 0; }
+.bhero__bg { position: absolute; inset: -30px; filter: blur(26px) saturate(1.2); opacity: 0.55; }
+.bhero__bg > * { width: 100%; height: 100%; object-fit: cover; }
+.bhero__shade { background: linear-gradient(180deg, rgba(11, 11, 12, 0.25), var(--ink-0) 96%); }
+.bhero__row { position: absolute; inset-inline: 0; bottom: 26px; top: 18px; display: flex; align-items: center; gap: 18px; }
+.bhero__poster { flex: none; height: 100%; aspect-ratio: 2/3; border-radius: 10px; overflow: hidden; box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.8); display: block; }
+.bhero__poster > * { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bhero__txt { position: static; flex: 1; display: grid; gap: 12px; justify-items: start; min-width: 0; }
+.bhero__txt h2 { font-size: clamp(24px, 4.4vw, 48px); margin: 0; line-height: 1.1; }
+.bhero__dots { position: absolute; inset-inline: 0; bottom: 4px; display: flex; justify-content: center; z-index: 2; }
+.bhero__dots button { width: 22px; height: 22px; display: grid; place-items: center; }
+.bhero__dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(241, 241, 239, 0.35); transition: width 0.4s var(--ease-out), background 0.3s; }
+.bhero__dots button[aria-current='true'] i { width: 20px; background: var(--red); }
