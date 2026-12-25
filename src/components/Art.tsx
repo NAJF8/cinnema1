@@ -14,8 +14,8 @@ const posterFor = (id: string) => Object.entries(POSTERS).find(([k]) => k.split(
 export function Art({ movie, variant, className }: Props) {
   const src = posterFor(movie.id)
   const [bad, setBad] = useState(false)
-  if (src && !bad) {
-    return <img className={className} src={src} alt={movie.title} loading="lazy" decoding="async" onError={() => setBad(true)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: variant === 'backdrop' ? 'center 25%' : 'center', display: 'block' }} />
+  if (src && !bad && variant === 'poster') {
+    return <img className={className} src={src} alt={movie.title} loading="lazy" decoding="async" onError={() => setBad(true)} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
   }
   return <ArtSvg movie={movie} variant={variant} className={className} />
 }
