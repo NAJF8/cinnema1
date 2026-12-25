@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import type { Movie } from '../domain/types'
 import { Art } from './Art'
 import { useI18n } from '../i18n'
-import { formatDate, formatDuration } from '../lib/format'
+import { formatDuration } from '../lib/format'
 
 export function MovieCard({ movie, index = 0 }: { movie: Movie; index?: number }) {
   const { lang, t } = useI18n()
@@ -21,7 +21,7 @@ export function MovieCard({ movie, index = 0 }: { movie: Movie; index?: number }
       <Link to={`/movie/${movie.id}`} className={`mcard ${soon ? 'is-soon' : ''}`} aria-label={`${primary} — ${alt}`}>
         <div className="mcard__poster">
           <Art movie={movie} variant="poster" />
-          <span className="mcard__badge chip chip--solid">{soon ? formatDate(movie.releaseDate, lang) : `★ ${movie.score.toFixed(1)}`}</span>
+          <span className="mcard__badge chip chip--solid">{soon ? t('coming_soon') : movie.score > 0 ? `★ ${movie.score.toFixed(1)}` : t('now_showing')}</span>
           <span className="mcard__over">
             <strong>{alt}</strong>
           </span>

@@ -112,8 +112,6 @@ function ShowtimesSheet({ movie, onClose }: { movie: Movie | null; onClose: () =
             <span><b>{title}</b><small>{cinemaName(cinema, lang)}</small></span>
           </Link>
         )}
-        <p className="sheet__sub">{formatDate(date, lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
-        <h3 className="sheet__label">{t('select_another_date')}</h3>
         <DateStrip value={date} onChange={setDate} label={t('select_another_date')} />
         {res.status === 'loading' && <div className="skeleton" style={{ height: 120, marginTop: 16 }} />}
         {res.status === 'ready' && groups.length === 0 && <p className="empty">{t('no_shows_today')}</p>}
@@ -126,7 +124,6 @@ function ShowtimesSheet({ movie, onClose }: { movie: Movie | null; onClose: () =
                 return (
                   <button key={s.id} className="timechip" disabled={past} aria-pressed={picked?.id === s.id} onClick={() => setPicked(s)}>
                     <b className="num">{formatTime(s.time, lang)}</b>
-                    <small>{t(`hall_class_${cls}`)}</small>
                   </button>
                 )
               })}

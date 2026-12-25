@@ -84,7 +84,7 @@ function PosterTile({ movie, index, onShowtimes }: { movie: Movie; index: number
       </Link>
       <div className="ptile__genres">{genres.map((g) => <span key={g}>{g}</span>)}</div>
       <h3 className="ptile__title">{title}</h3>
-      <p className="ptile__meta num">{formatDuration(movie.durationMin, lang)}</p>
+      {movie.durationMin > 0 && <p className="ptile__meta num">{formatDuration(movie.durationMin, lang)}</p>}
       {!soon && <button className="btn btn--red ptile__btn" onClick={onShowtimes}>{t('showtimes_btn')}</button>}
     </motion.article>
   )

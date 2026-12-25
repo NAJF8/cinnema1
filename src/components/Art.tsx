@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import type { Movie } from '../domain/types'
 
 /**
@@ -8,7 +8,19 @@ import type { Movie } from '../domain/types'
  */
 type Props = { movie: Movie; variant: 'poster' | 'backdrop'; className?: string }
 
+const POSTERS = import.meta.glob('../assets/posters/*.{jpg,jpeg,png,webp}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+const posterFor = (id: string) => Object.entries(POSTERS).find(([k]) => k.split('/').pop()!.replace(/\.[^.]+$/, '') === id)?.[1]
+
 export function Art({ movie, variant, className }: Props) {
+  const src = posterFor(movie.id)
+  const [bad, setBad] = useState(false)
+  if (src && !bad) {
+    return <img className={className} src={src} alt={movie.title} loading="lazy" decoding="async" onError={() => setBad(true)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: variant === 'backdrop' ? 'center 25%' : 'center', display: 'block' }} />
+  }
+  return <ArtSvg movie={movie} variant={variant} className={className} />
+}
+
+function ArtSvg({ movie, variant, className }: Props) {
   const uid = useId().replace(/:/g, '')
   const { hue, accentHue, motif } = movie.art
   const w = variant === 'poster' ? 300 : 1200

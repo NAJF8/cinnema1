@@ -65,12 +65,12 @@ export default function MovieDetail() {
           </motion.div>
           <div className="detail__copy">
             <div className="meta">
-              <span className="rating">{movie.rating}</span>
+              {movie.rating && <span className="rating">{movie.rating}</span>}
               <i className="dot" />
               <span>{(lang === 'ar' ? movie.genresAr : movie.genres).join(' · ')}</span>
               <i className="dot" />
-              <span className="num">{formatDuration(movie.durationMin, lang)}</span>
-              {!soon && (<><i className="dot" /><span>★ {movie.score.toFixed(1)}</span></>)}
+              {movie.durationMin > 0 && <span className="num">{formatDuration(movie.durationMin, lang)}</span>}
+              {!soon && movie.score > 0 && (<><i className="dot" /><span>★ {movie.score.toFixed(1)}</span></>)}
             </div>
             <Reveal text={title} className="display detail__title" delay={0.1} />
             <p className="display" style={{ fontSize: 22, color: 'var(--mute)' }}>{lang === 'ar' ? movie.title : movie.arabicTitle}</p>
@@ -80,7 +80,7 @@ export default function MovieDetail() {
             <div className="facts">
               <span>{t('release')}<b>{formatDate(movie.releaseDate, lang, { day: 'numeric', month: 'long', year: 'numeric' })}</b></span>
               <span>{t('language')}<b>{lang === 'ar' ? movie.languageAr : movie.language}</b></span>
-              <span>{t('director')}<b>{movie.director}</b></span>
+              {movie.director && <span>{t('director')}<b>{movie.director}</b></span>}
             </div>
           </div>
         </div>

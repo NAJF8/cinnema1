@@ -1,9 +1,6 @@
 
-  VITE v8.4.6  ready in 185 ms
+  VITE v8.4.6  ready in 209 ms
 
   ➜  Local:   http://127.0.0.1:5173/
-10:39:21 AM [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
-10:40:09 AM [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
-10:40:55 AM [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
-10:41:41 AM [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
-10:42:04 AM [vite] (client) hmr update /src/styles/global.css
+1:29:34 PM [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+1:30:18 PM [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.

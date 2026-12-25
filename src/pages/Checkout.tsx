@@ -6,7 +6,9 @@ import { useAsync } from '../lib/useAsync'
 import { useI18n, type Key } from '../i18n'
 import { useBooking } from '../state/booking'
 import type { PaymentMethod } from '../domain/types'
-import { SummaryBody, TotalRow, sortSeats } from '../components/Summary'
+import { sortSeats } from '../components/Summary'
+import { Art } from '../components/Art'
+import { formatDate, formatIQD, formatTime } from '../lib/format'
 import { ErrorState, Loader, PageFade } from '../components/Chrome'
 import { IconArrow, IconCard, IconCash, IconInfo, IconWallet } from '../components/Icons'
 
@@ -37,7 +39,7 @@ export default function Checkout() {
   return <CheckoutForm data={res.data} showtimeId={showtimeId} seatIds={seatIds} holdUntil={holdUntil} onDone={clear} onRemove={remove} />
 }
 
-function CheckoutForm({ data, showtimeId, seatIds, holdUntil, onDone, onRemove }: { data: NonNullable<Awaited<ReturnType<typeof api.getSeatMap>>>; showtimeId: string; seatIds: string[]; holdUntil: number | null; onDone: () => void; onRemove: (id: string) => void }) {
+function CheckoutForm({ data, showtimeId, seatIds, holdUntil, onDone }: { data: NonNullable<Awaited<ReturnType<typeof api.getSeatMap>>>; showtimeId: string; seatIds: string[]; holdUntil: number | null; onDone: () => void; onRemove: (id: string) => void }) {
   const { t, lang } = useI18n()
   const nav = useNavigate()
   const [name, setName] = useState('')
@@ -83,63 +85,57 @@ function CheckoutForm({ data, showtimeId, seatIds, holdUntil, onDone, onRemove }
     }
   }
 
+  const total = seats.reduce((n, x) => n + x.price, 0)
+  const title = lang === 'ar' ? data.movie.arabicTitle : data.movie.title
   return (
     <PageFade>
-      <div className="container page">
-        <p className="eyebrow">{t('summary')}</p>
-        <h1 className="display page__title" style={{ fontSize: 'clamp(40px,6vw,72px)' }}>{t('checkout')}</h1>
-        <div className="checkout">
-          <form className="form" onSubmit={submit} noValidate>
-            {holdUntil && (
-              <p className={`hold ${remaining < 60000 ? 'is-low' : ''}`} role="timer">
-                {t('held_for')} <b>{mm}:{ss}</b>
-              </p>
-            )}
-            {expired && (
-              <div className="notice notice--err" role="alert"><IconInfo width={20} height={20} /><span>{t('hold_expired')}</span></div>
-            )}
-            {conflict && (
-              <div className="notice notice--err" role="alert"><IconInfo width={20} height={20} /><span>{conflict}</span></div>
-            )}
-            <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'grid', gap: 18 }}>
-              <legend className="eyebrow" style={{ marginBottom: 14 }}>{t('your_details')}</legend>
-              <div className="field">
-                <label htmlFor="name">{t('full_name')}</label>
-                <input id="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={errors.name} aria-describedby={errors.name ? 'name-err' : undefined} />
-                {errors.name && <span id="name-err" className="err">{t('err_name')}</span>}
-              </div>
-              <div className="field">
-                <label htmlFor="phone">{t('phone')}</label>
-                <input id="phone" type="tel" inputMode="tel" autoComplete="tel" dir="ltr" placeholder="07701234567" value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={errors.phone} aria-describedby="phone-hint" style={{ textAlign: lang === 'ar' ? 'right' : 'left' }} />
-                {errors.phone ? <span id="phone-hint" className="err">{t('err_phone')}</span> : <span id="phone-hint" className="hint">{t('phone_hint')}</span>}
-              </div>
-            </fieldset>
+      <div className="ck">
+        <header className="ck__bar">
+          <Link to={`/showtime/${showtimeId}/seats`} className="backbtn" aria-label={t('back_to_seats')}><IconArrow className="backbtn__ico" /></Link>
+          <h1>{t('checkout')}</h1>
+          {holdUntil && <span className={`holdtime ${remaining < 60000 ? 'is-low' : ''}`} role="timer" aria-label={t('held_for')}>{mm}:{ss}</span>}
+        </header>
 
-            <div role="radiogroup" aria-labelledby="pay-h" className="pay">
-              <p id="pay-h" className="eyebrow" style={{ marginBottom: 4 }}>{t('payment')}</p>
-              {METHODS.map((m) => (
-                <button type="button" key={m.id} role="radio" aria-checked={method === m.id} className="pay__opt" onClick={() => setMethod(m.id)}>
-                  <span className="pay__ico"><m.icon width={22} height={22} /></span>
-                  <span><strong>{t(m.label)}</strong><small>{t(m.desc)}</small></span>
-                  <span className="radio" aria-hidden />
-                </button>
-              ))}
-            </div>
-            <div className="notice"><IconInfo width={20} height={20} /><span>{t('demo_payment')}</span></div>
+        <section className="ckmini" aria-label={t('summary')}>
+          <span className="ckmini__art"><Art movie={data.movie} variant="poster" /></span>
+          <div className="ckmini__txt">
+            <b>{title}</b>
+            <span className="num">{formatDate(data.showtime.date, lang)} · {formatTime(data.showtime.time, lang)}</span>
+            <span><i className={`hbadge hbadge--${data.hall.hallClass}`}>{t(`hall_class_${data.hall.hallClass}`)}</i> <span className="num">{seats.map((x) => x.id).join(', ')}</span></span>
+          </div>
+          <strong className="num">{formatIQD(total, lang)}</strong>
+        </section>
 
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <button type="submit" className="btn btn--red" disabled={expired || busy}>
-                {t('confirm_booking')} <IconArrow className="arrow" />
+        {expired && <div className="notice notice--err" role="alert"><IconInfo width={20} height={20} /><span>{t('hold_expired')}</span></div>}
+        {conflict && <div className="notice notice--err" role="alert"><IconInfo width={20} height={20} /><span>{conflict}</span></div>}
+
+        <form className="ck__form" onSubmit={submit} noValidate>
+          <div className="field">
+            <label htmlFor="name">{t('full_name')}</label>
+            <input id="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={errors.name} aria-describedby={errors.name ? 'name-err' : undefined} />
+            {errors.name && <span id="name-err" className="err">{t('err_name')}</span>}
+          </div>
+          <div className="field">
+            <label htmlFor="phone">{t('phone')}</label>
+            <input id="phone" type="tel" inputMode="tel" autoComplete="tel" dir="ltr" placeholder="07701234567" value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={errors.phone} aria-describedby="phone-hint" style={{ textAlign: lang === 'ar' ? 'right' : 'left' }} />
+            {errors.phone && <span id="phone-hint" className="err">{t('err_phone')}</span>}
+          </div>
+
+          <div role="radiogroup" aria-label={t('payment')} className="pay pay--compact">
+            {METHODS.map((m) => (
+              <button type="button" key={m.id} role="radio" aria-checked={method === m.id} className="pay__opt" onClick={() => setMethod(m.id)}>
+                <span className="pay__ico"><m.icon width={20} height={20} /></span>
+                <strong>{t(m.label)}</strong>
+                <span className="radio" aria-hidden />
               </button>
-              <Link className="btn btn--ghost" to={`/showtime/${showtimeId}/seats`}>{t('back_to_seats')}</Link>
-            </div>
-          </form>
+            ))}
+          </div>
 
-          <aside className="recap" aria-label={t('summary')}>
-            <SummaryBody data={{ ...data, seats }} onRemove={seats.length > 1 ? onRemove : undefined} />
-            <div className="sum__foot"><TotalRow seats={seats} /></div>
-          </aside>
-        </div>
+          <button type="submit" className="btn btn--red btn--block" disabled={expired || busy}>
+            {t('confirm_booking')} · <span className="num">{formatIQD(total, lang)}</span>
+          </button>
+          <p className="ck__demo">{t('demo_payment')}</p>
+        </form>
       </div>
 
       <AnimatePresence>
