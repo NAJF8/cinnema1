@@ -736,3 +736,26 @@ html:has(.ck) .header { display: none; }
 .foodpick__name { flex: 1; display: grid; min-width: 0; }
 .foodpick__name small { color: var(--mute); }
 .foodpick__sum { display: flex; justify-content: space-between; margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
+
+/* Notifications + reminders */
+.bell { position: relative; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-strong); color: var(--paper); flex: none; }
+.bell:hover { background: rgba(255, 255, 255, 0.06); }
+.bell__n { position: absolute; top: -4px; inset-inline-end: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--red); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+.notif { padding: 4px 4px 12px; }
+.notif__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.notif__head h2 { margin: 0; font-size: 24px; }
+.notif__clear { min-height: 40px; padding-inline: 14px; font-size: 14px; }
+.notif__empty { color: var(--mute); line-height: 1.7; }
+.notif__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.notif__list a { display: grid; gap: 3px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); }
+.notif__list li.is-new a { border-color: var(--red); background: rgba(229, 66, 63, 0.08); }
+.notif__list b { font-size: 15px; }
+.notif__list span { color: var(--paper-dim); font-size: 14px; }
+.notif__list small { color: var(--mute); }
+.remind { margin: 18px auto 0; max-width: 520px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; display: grid; gap: 10px; text-align: start; }
+.remind h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; }
+.remind__hint, .remind__note { margin: 0; color: var(--mute); font-size: 14px; line-height: 1.6; display: flex; align-items: center; gap: 6px; }
+.remind__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.remind__chips button { min-height: 44px; padding-inline: 16px; border-radius: 999px; border: 1px solid var(--line-strong); font-weight: 600; }
+.remind__chips button[aria-checked='true'] { background: var(--red); border-color: var(--red); color: #fff; }
+.remind__acts { display: flex; flex-wrap: wrap; gap: 8px; }

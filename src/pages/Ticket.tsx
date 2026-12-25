@@ -10,7 +10,9 @@ import { cinemaName } from '../lib/names'
 import { useI18n } from '../i18n'
 import { Art } from '../components/Art'
 import { ErrorState, Loader, PageFade } from '../components/Chrome'
-import { IconCheck, IconShare } from '../components/Icons'
+import { IconBell, IconCalendar, IconCheck, IconShare } from '../components/Icons'
+import { LEADS, useNotify, showStart } from '../state/notify'
+import { downloadIcs } from '../lib/ics'
 import { formatDate, formatIQD, formatTime } from '../lib/format'
 import { normPhone, pointsFor, useProfile } from '../state/profile'
 import { makeTicketImage } from '../lib/ticketImage'
@@ -143,8 +145,60 @@ export function TicketView({ booking, showtime, fresh }: { booking: Booking; sho
         <Link to="/" className="btn btn--primary">{t('home')}</Link>
         <Link to="/tickets" className="btn btn--ghost">{t('my_tickets')}</Link>
       </motion.div>
+      <ReminderCard booking={booking} showtime={showtime} />
       <p className="sr-only" role="status" aria-live="polite">{shareMsg}</p>
       {shareMsg && <p style={{ color: 'var(--paper-dim)', fontSize: 14 }}>{shareMsg}</p>}
     </PageFade>
+  )
+}
+
+function ReminderCard({ booking, showtime }: { booking: Booking; showtime: Showtime }) {
+  const { t, lang } = useI18n()
+  const movie = movies.find((m) => m.id === showtime.movieId)!
+  const cinema = cinemas.find((c) => c.id === showtime.cinemaId)!
+  const lead = useNotify((s) => s.reminders[booking.id]?.lead ?? 0)
+  const setLead = useNotify((s) => s.setLead)
+  const startAt = showStart(showtime.date, showtime.time)
+  const over = startAt <= Date.now()
+  const seats = booking.seats.map((s) => s.id).join(', ')
+  const snap = { bookingId: booking.id, movieId: movie.id, cinemaId: cinema.id, date: showtime.date, time: showtime.time, seats }
+  const [perm, setPerm] = useState<NotificationPermission | 'none'>(typeof Notification === 'undefined' ? 'none' : Notification.permission)
+  const allow = async () => {
+    try {
+      setPerm(await Notification.requestPermission())
+    } catch {
+      setPerm('denied')
+    }
+  }
+  const title = lang === 'ar' ? movie.arabicTitle : movie.title
+  const calendar = () =>
+    downloadIcs({
+      uid: booking.id,
+      title,
+      location: cinemaName(cinema, lang),
+      description: t('cal_desc', seats, booking.id),
+      startAt,
+      durationMin: movie.durationMin,
+      alarmMin: lead || 60,
+    })
+  if (over) return null
+  return (
+    <section className="remind" aria-labelledby="remind-h">
+      <h2 id="remind-h"><IconBell width={18} height={18} /> {t('remind_title')}</h2>
+      <p className="remind__hint" id="remind-hint">{t('remind_hint')}</p>
+      <div className="remind__chips" role="radiogroup" aria-labelledby="remind-hint">
+        <button type="button" role="radio" aria-checked={lead === 0} onClick={() => setLead(snap, 0)}>{t('remind_off')}</button>
+        {LEADS.map((m) => (
+          <button key={m} type="button" role="radio" aria-checked={lead === m} onClick={() => setLead(snap, m)}>{t(`chip_${m}` as 'chip_30')}</button>
+        ))}
+      </div>
+      <div className="remind__acts">
+        <button type="button" className="btn btn--ghost" onClick={calendar}><IconCalendar width={18} height={18} /> {t('add_calendar')}</button>
+        {perm === 'default' && <button type="button" className="btn btn--ghost" onClick={allow}><IconBell width={18} height={18} /> {t('remind_allow')}</button>}
+      </div>
+      {perm === 'granted' && <p className="remind__note"><IconCheck width={14} height={14} /> {t('remind_enabled')}</p>}
+      {perm === 'denied' && <p className="remind__note">{t('remind_blocked')}</p>}
+      <p className="remind__note">{t('remind_site_open')}</p>
+    </section>
   )
 }

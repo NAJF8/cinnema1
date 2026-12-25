@@ -44,3 +44,6 @@ export const IconHeart = (p: P & { filled?: boolean }) => {
 }
 
 export const IconAccessible = (p: P) => (<svg {...base} {...p}><circle cx="11" cy="4.6" r="1.7" fill="currentColor" stroke="none" /><path d="M11 8.2v5h5.2l2.4 5.3M8.4 11.3h5.3" /><path d="M8.3 13.2a4.7 4.7 0 1 0 6.4 5.6" /></svg>)
+
+export const IconBell = (p: P) => (<svg {...base} {...p}><path d="M6 17V11a6 6 0 1 1 12 0v6l1.6 2H4.4L6 17Z" /><path d="M10 21a2 2 0 0 0 4 0" /></svg>)
+export const IconCalendar = (p: P) => (<svg {...base} {...p}><rect x="3.5" y="5" width="17" height="15" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>)

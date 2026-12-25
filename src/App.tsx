@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation, Link } from 'react-router-dom'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { ErrorBoundary, Header } from './components/Chrome'
 import { TabBar } from './components/AppChrome'
+import { ReminderWatcher } from './components/Notifications'
 import Browse from './pages/Browse'
 import Cinemas from './pages/Cinemas'
 import Extras from './pages/Extras'
@@ -45,6 +46,7 @@ export default function App() {
   }, [loc.pathname])
   return (
     <MotionConfig reducedMotion="user">
+      <ReminderWatcher />
       <a href="#main" className="skip">{t('skip')}</a>
       <div className="grain" aria-hidden />
       <motion.div key={loc.pathname} className="route-line" aria-hidden initial={{ scaleX: 0, opacity: 1 }} animate={{ scaleX: 1, opacity: 0 }} transition={{ scaleX: { duration: 0.7, ease: [0.16, 1, 0.3, 1] }, opacity: { delay: 0.55, duration: 0.3 } }} />

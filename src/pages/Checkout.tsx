@@ -7,6 +7,7 @@ import { useI18n, type Key } from '../i18n'
 import { useBooking } from '../state/booking'
 import type { PaymentMethod } from '../domain/types'
 import { useProfile } from '../state/profile'
+import { useNotify } from '../state/notify'
 import { basketLines, basketTotal, useBasket } from '../state/basket'
 import { EXTRAS } from '../data/extras'
 import { IconMinus, IconPlus } from '../components/Icons'
@@ -85,6 +86,7 @@ function CheckoutForm({ data, showtimeId, seatIds, holdUntil, onDone }: { data: 
     try {
       const [booking] = await Promise.all([api.createBooking({ showtimeId, seatIds, paymentMethod: method, customerName: name.trim(), phone: phone.trim(), extras: basketLines(qty).map((l) => ({ id: l.item.id, qty: l.qty })) }), minWait])
       onDone()
+      useNotify.getState().onBooked({ bookingId: booking.id, movieId: data.movie.id, cinemaId: data.showtime.cinemaId, date: data.showtime.date, time: data.showtime.time, seats: booking.seats.map((s) => s.id).join(', ') })
       clearFood()
       nav(`/ticket/${booking.id}`, { state: { fresh: true }, replace: true })
     } catch (err) {
