@@ -818,3 +818,15 @@ html:has(.ck) .header { display: none; }
 .sov__txt i { font-style: normal; font-size: 13px; color: #7fd28f; }
 .sov__txt i.is-soon { color: var(--brass); }
 .sov__chips { flex: none; } .sov > .bsearch__count { flex: none; margin: 0 auto; }
+@media (max-width: 520px) {
+  .header__in { gap: 6px; }
+  .header__in .nav { gap: 6px; }
+  .bell { width: 38px; height: 38px; }
+  .header .lang { padding-inline: 10px; min-height: 38px; font-size: 13px; }
+  .locbtn { max-width: none; flex: 1 1 auto; min-width: 0; padding-inline: 10px; }
+  .brand__logo { width: 54px; height: auto; }
+  .locbtn { gap: 4px; font-size: 12.5px; }
+}
+
+.lang__short { display: none; }
+@media (max-width: 520px) { .lang__full { display: none; } .lang__short { display: inline; font-weight: 700; } .header .lang { min-width: 38px; padding-inline: 8px; } }

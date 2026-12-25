@@ -34,8 +34,8 @@ export function Header() {
           <NavLink to="/tickets" className="nav__link">{t('nav_tickets')}</NavLink>
           <SearchButton />
           <BellButton />
-          <button className="lang" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} lang={lang === 'ar' ? 'en' : 'ar'}>
-            {t('lang_switch')}
+          <button className="lang" aria-label={t('lang_switch')} onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} lang={lang === 'ar' ? 'en' : 'ar'}>
+            <span className="lang__full">{t('lang_switch')}</span><span className="lang__short" aria-hidden>{lang === 'ar' ? 'EN' : 'ع'}</span>
           </button>
         </nav>
       </div>

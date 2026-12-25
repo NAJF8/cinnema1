@@ -37,7 +37,7 @@ export default function Browse() {
 
   return (
     <PageFade className="browse">
-      {movies.status === 'ready' && <Hero movies={movies.data.filter((m) => m.status === 'now_showing')} onBook={flow.open} />}
+      {movies.status === 'ready' && <Hero movies={[...movies.data.filter((m) => m.status === 'now_showing')].sort((a, b) => b.releaseDate.localeCompare(a.releaseDate)).slice(0, 6)} onBook={flow.open} />}
 
       <div className="btabs" role="tablist" aria-label={t('nav_movies')}>
         <button role="tab" aria-selected={tab === 'soon'} onClick={() => setTab('soon')}>{t('coming_soon')}</button>
@@ -64,6 +64,7 @@ export default function Browse() {
 function PosterTile({ movie, index, onShowtimes }: { movie: Movie; index: number; onShowtimes: () => void }) {
   const { t, lang } = useI18n()
   const soon = movie.status === 'coming_soon'
+  const isNew = !soon && Date.now() - Date.parse(movie.releaseDate) < 21 * 864e5
   const title = lang === 'ar' ? movie.arabicTitle : movie.title
   const genres = (lang === 'ar' ? movie.genresAr : movie.genres).slice(0, 3)
   return (
@@ -71,6 +72,7 @@ function PosterTile({ movie, index, onShowtimes }: { movie: Movie; index: number
       <Link to={`/movie/${movie.id}`} className="ptile__poster" aria-label={title}>
         <Art movie={movie} variant="poster" />
         {soon && <span className="chip chip--solid ptile__badge">{formatDate(movie.releaseDate, lang)}</span>}
+        {isNew && <span className="chip chip--solid ptile__badge">{t('new_badge')}</span>}
       </Link>
       <FavButton movieId={movie.id} title={title} />
       <div className="ptile__genres">{genres.map((g) => <span key={g}>{g}</span>)}</div>
