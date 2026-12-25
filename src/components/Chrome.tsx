@@ -2,7 +2,6 @@ import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from '
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useI18n } from '../i18n'
-import { BrandMark } from './Icons'
 
 export function Header() {
   const { t, lang, setLang } = useI18n()
@@ -19,9 +18,7 @@ export function Header() {
     <header className={`header ${solid || forceSolid ? 'is-solid' : ''}`}>
       <div className="container header__in">
         <Link to="/" className="brand" aria-label={t('brand')}>
-          <BrandMark className="brand__mark" />
-          <span>{t('brand')}</span>
-          <small>{lang === 'ar' ? 'Cinema Iraq' : 'سينما العراق'}</small>
+          <img className="brand__logo" src={`${import.meta.env.BASE_URL}brand/logo.png`} alt={t('brand')} width={90} height={52} />
         </Link>
         <nav className="nav" aria-label="Primary">
           <NavLink to="/" end className="nav__home">{t('nav_home')}</NavLink>
@@ -41,7 +38,7 @@ export function Footer() {
   return (
     <footer className="footer">
       <div className="container">
-        <span>© 2026 Cinema Iraq</span>
+        <span className="footer__brand"><img src={`${import.meta.env.BASE_URL}brand/logo.png`} alt="" width={56} height={32} /> © 2026 Iraqi Cinema</span>
         <span>{t('footer_demo')}</span>
       </div>
     </footer>

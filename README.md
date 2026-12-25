@@ -1,4 +1,4 @@
-# Cinema Iraq — 3D seat booking (demo)
+# Iraqi Cinema — 3D seat booking (demo)
 
 Mobile-first, Arabic-first (RTL/LTR) cinema booking: Movies → Cinema → Date → Showtime → **3D hall** → Seats → Checkout → Digital ticket.
 All data, payments and bookings are **fictional demo data** (no payment integration).

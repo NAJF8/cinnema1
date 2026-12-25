@@ -7,7 +7,7 @@ import type { Cinema, Hall, Movie } from '../domain/types'
 export const cinemas: Cinema[] = [
   {
     id: 'cinema-iraq-baghdad',
-    name: 'Cinema Iraq — Baghdad',
+    name: 'Iraqi Cinema — Baghdad',
     city: 'Baghdad',
     cityAr: 'بغداد',
     address: 'Al-Mansour, Baghdad, Iraq',
@@ -16,7 +16,7 @@ export const cinemas: Cinema[] = [
   },
   {
     id: 'cinema-iraq-basra',
-    name: 'Cinema Iraq — Basra',
+    name: 'Iraqi Cinema — Basra',
     city: 'Basra',
     cityAr: 'البصرة',
     address: 'Corniche, Basra, Iraq',
@@ -25,7 +25,7 @@ export const cinemas: Cinema[] = [
   },
   {
     id: 'cinema-iraq-erbil',
-    name: 'Cinema Iraq — Erbil',
+    name: 'Iraqi Cinema — Erbil',
     city: 'Erbil',
     cityAr: 'أربيل',
     address: 'Family Mall, Erbil, Iraq',

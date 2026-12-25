@@ -3,7 +3,7 @@ import type { Lang } from '../lib/format'
 
 const dict = {
   ar: {
-    brand: 'سينما العراق',
+    brand: 'السينما العراقية',
     nav_movies: 'الأفلام',
     nav_tickets: 'تذاكري',
     nav_home: 'الرئيسية',
@@ -128,7 +128,7 @@ const dict = {
     retry: 'إعادة المحاولة',
     not_found: 'الصفحة غير موجودة',
     not_found_d: 'ربما انتهى العرض. عُد إلى الرئيسية.',
-    footer_demo: 'Cinema Iraq منتج تجريبي. الأفلام والحجوزات والدفع بيانات وهمية للعرض فقط.',
+    footer_demo: 'Iraqi Cinema منتج تجريبي. الأفلام والحجوزات والدفع بيانات وهمية للعرض فقط.',
     cinemas: 'دور العرض',
     cin_title: 'أين تشاهد؟',
     hall_class_standard: 'عادية',
@@ -139,7 +139,7 @@ const dict = {
     story_body: 'لا قوائم أرقام. ندور في القاعة، نقترب من الشاشة، ونجلس حيث نحب.',
   },
   en: {
-    brand: 'Cinema Iraq',
+    brand: 'Iraqi Cinema',
     nav_movies: 'Movies',
     nav_tickets: 'My tickets',
     nav_home: 'Home',
@@ -260,7 +260,7 @@ const dict = {
     retry: 'Try again',
     not_found: 'Page not found',
     not_found_d: 'The show may be over. Head back home.',
-    footer_demo: 'Cinema Iraq is a demo product. Movies, bookings and payments are fictional.',
+    footer_demo: 'Iraqi Cinema is a demo product. Movies, bookings and payments are fictional.',
     cinemas: 'Cinemas',
     cin_title: 'Where to watch',
     hall_class_standard: 'Standard',
@@ -302,7 +302,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = lang
     document.documentElement.dir = dir
-    document.title = lang === 'ar' ? 'سينما العراق — Cinema Iraq' : 'Cinema Iraq — سينما العراق'
+    document.title = lang === 'ar' ? 'السينما العراقية — Iraqi Cinema' : 'Iraqi Cinema — السينما العراقية'
   }, [lang, dir])
 
   const setLang = useCallback((l: Lang) => {

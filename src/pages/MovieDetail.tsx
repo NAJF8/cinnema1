@@ -99,7 +99,7 @@ export default function MovieDetail() {
               <div className="seg" role="radiogroup" aria-labelledby="s1">
                 {availableCinemas.map((c) => (
                   <button key={c.id} role="radio" aria-checked={cinemaId === c.id} className="opt opt--cinema" onClick={() => setCinemaId(c.id)}>
-                    <strong>{lang === 'ar' ? `سينما العراق — ${c.cityAr}` : c.name}</strong>
+                    <strong>{lang === 'ar' ? `السينما العراقية — ${c.cityAr}` : c.name}</strong>
                     <small>{lang === 'ar' ? c.addressAr : c.address}</small>
                   </button>
                 ))}

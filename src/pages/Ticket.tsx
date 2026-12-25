@@ -70,7 +70,7 @@ export function TicketView({ booking, showtime, fresh }: { booking: Booking; sho
         style={{ transformPerspective: 1200 }}
       >
         <div className="ticket__top">
-          <div className="ticket__brand"><span style={{ background: 'none', color: 'inherit', padding: 0, fontSize: 14, letterSpacing: 0 }}>{lang === 'ar' ? `سينما العراق — ${cinema.cityAr}` : cinema.name}</span><span>DEMO</span></div>
+          <div className="ticket__brand"><span style={{ background: 'none', color: 'inherit', padding: 0, fontSize: 14, letterSpacing: 0 }}>{lang === 'ar' ? `السينما العراقية — ${cinema.cityAr}` : cinema.name}</span><span>DEMO</span></div>
           <motion.div className="ticket__poster" {...item(0)}>
             <div className="t"><Art movie={movie} variant="poster" /></div>
             <div>

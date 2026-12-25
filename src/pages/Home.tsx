@@ -123,7 +123,7 @@ export default function Home() {
         <ul className="cin-list">
           {cinemas.map((c) => (
             <li key={c.id}>
-              <h3 className="display" style={{ fontWeight: lang === 'ar' ? 700 : 400 }}>{lang === 'ar' ? `سينما العراق — ${c.cityAr}` : c.name}</h3>
+              <h3 className="display" style={{ fontWeight: lang === 'ar' ? 700 : 400 }}>{lang === 'ar' ? `السينما العراقية — ${c.cityAr}` : c.name}</h3>
               <p>{lang === 'ar' ? c.addressAr : c.address}</p>
               <div className="halls">
                 {halls.filter((h) => h.cinemaId === c.id).map((h) => (

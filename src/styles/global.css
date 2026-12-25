@@ -4,7 +4,7 @@
    premium. Hairlines instead of cards. Logical properties for RTL/LTR.
    ========================================================================== */
 :root {
-  --ink-0: #08080a;
+  --ink-0: #0b0b0c;
   --ink-1: #0f1012;
   --ink-2: #17181a;
   --ink-3: #202224;
@@ -14,10 +14,10 @@
   --paper-dim: #c9cacb;
   --mute: #9a9ca0;
   --mute-2: #6a6c70;
-  --red: #e3202a;
+  --red: #e1121a;
   --red-deep: #b3141c;
   --red-ink: #fff3ee;
-  --brass: #c9a063;
+  --brass: #cfd2d6; /* premium = brand silver */
   --ok: #7bb892;
 
   --font-body: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
@@ -104,7 +104,9 @@ main { flex: 1; }
 .header.is-solid { background: rgba(10, 9, 9, 0.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-color: var(--line); }
 .header__in { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: 0.01em; }
-.brand__mark { width: 28px; height: 28px; }
+.brand__logo { height: 52px; width: auto; }
+.footer__brand { display: inline-flex; align-items: center; gap: 12px; }
+.footer__brand img { height: 30px; width: auto; }
 .brand small { color: var(--mute); font-weight: 500; font-size: 12px; margin-inline-start: 2px; }
 .nav { display: flex; align-items: center; gap: clamp(8px, 2vw, 28px); }
 .nav a, .nav button.lang { position: relative; min-height: 44px; display: inline-flex; align-items: center; padding-inline: 8px; font-size: 15px; color: var(--paper-dim); transition: color 0.2s; }
@@ -290,7 +292,7 @@ html[lang='ar'] .step__n { font-family: var(--font-ar); font-weight: 700; font-s
 .seatchip small { color: var(--mute); font-weight: 500; font-size: 12px; }
 .seatchip button { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--mute); transition: background 0.2s, color 0.2s; }
 .seatchip button:hover { background: var(--ink-0); color: var(--paper); }
-.seatchip--premium { border-color: rgba(201, 160, 99, 0.5); }
+.seatchip--premium { border-color: rgba(207, 210, 214, 0.5); }
 .sum__empty { color: var(--mute); font-size: 14px; align-self: center; }
 .sum__foot { padding: 18px 24px calc(18px + var(--safe-b)); border-top: 1px solid var(--line); display: grid; gap: 14px; background: var(--ink-1); }
 .total { display: flex; align-items: baseline; justify-content: space-between; }
@@ -327,10 +329,10 @@ html[lang='ar'] .step__n { font-family: var(--font-ar); font-weight: 700; font-s
 .seat2d { position: absolute; top: 0; height: 100%; display: grid; place-items: center; border-radius: 7px 7px 4px 4px; transition: transform 0.35s var(--ease-out), background 0.25s, box-shadow 0.25s, border-color 0.25s; color: var(--paper); font-size: clamp(9px, 1.6vw, 11px); font-weight: 600; }
 .seat2d::before { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: 0; }
 .seat2d > * { position: relative; z-index: 1; }
-.seat2d[data-status='available'] { background: #4a433e; border: 1px solid #6b635b; }
-.seat2d[data-status='available']:hover { background: #5d544d; transform: translateY(-2px); }
-.seat2d[data-type='premium'][data-status='available'] { border-color: var(--brass); background: #4a433e; box-shadow: inset 0 3px 0 var(--brass); }
-.seat2d[data-type='couple'][data-status='available'] { border-radius: 10px 10px 5px 5px; border-style: solid; background: #4a433e; border-color: #8a7f72; }
+.seat2d[data-status='available'] { background: #45474a; border: 1px solid #6a6d71; }
+.seat2d[data-status='available']:hover { background: #585b5f; transform: translateY(-2px); }
+.seat2d[data-type='premium'][data-status='available'] { border-color: var(--brass); background: #45474a; box-shadow: inset 0 3px 0 var(--brass); }
+.seat2d[data-type='couple'][data-status='available'] { border-radius: 10px 10px 5px 5px; border-style: solid; background: #45474a; border-color: #8c9096; }
 .seat2d[data-status='selected'] { background: var(--red); border: 1px solid #ff8582; color: var(--red-ink); transform: translateY(-4px) scale(1.04); box-shadow: 0 8px 18px -6px rgba(229, 66, 63, 0.7); z-index: 2; }
 .seat2d[data-status='reserved'] { background: repeating-linear-gradient(135deg, #1a1717 0 4px, #231f1f 4px 8px); border: 1px solid #2a2525; color: #5b534c; cursor: not-allowed; }
 .seat2d[data-status='disabled'] { background: transparent; border: 1px dashed #3a3432; color: #3a3432; cursor: not-allowed; }
@@ -361,7 +363,7 @@ html[lang='ar'] .step__n { font-family: var(--font-ar); font-weight: 700; font-s
 .radio::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--red); transform: scale(0); transition: transform 0.3s var(--ease-out); }
 .pay__opt[aria-checked='true'] .radio { border-color: var(--red); }
 .pay__opt[aria-checked='true'] .radio::after { transform: scale(1); }
-.notice { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(201, 160, 99, 0.35); background: rgba(201, 160, 99, 0.07); color: var(--paper-dim); font-size: 14px; }
+.notice { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(207, 210, 214, 0.3); background: rgba(207, 210, 214, 0.06); color: var(--paper-dim); font-size: 14px; }
 .notice svg { flex: none; color: var(--brass); margin-top: 2px; }
 .notice--err { border-color: rgba(229, 66, 63, 0.5); background: rgba(229, 66, 63, 0.08); }
 .recap { border: 1px solid var(--line); border-radius: 16px; background: var(--ink-1); overflow: hidden; }
@@ -400,7 +402,7 @@ html[lang='ar'] .step__n { font-family: var(--font-ar); font-weight: 700; font-s
 .ticket__poster .t svg { width: 100%; height: 100%; }
 .ticket__title { font-family: var(--font-display); font-size: 30px; line-height: 0.98; }
 html[lang='ar'] .ticket__title { font-family: var(--font-ar); font-weight: 700; font-size: 24px; line-height: 1.25; }
-.ticket__alt { font-size: 13px; color: #6b635b; margin-top: 4px; }
+.ticket__alt { font-size: 13px; color: #6a6d71; margin-top: 4px; }
 .ticket dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
 .ticket dt { font-size: 11px; color: #7a7168; text-transform: uppercase; letter-spacing: 0.1em; }
 html[lang='ar'] .ticket dt { letter-spacing: 0; text-transform: none; font-size: 12px; }

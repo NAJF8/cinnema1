@@ -32,7 +32,7 @@ export function SummaryBody({ data, onRemove, compact }: { data: SummaryData; on
         </div>
       </div>
       <dl className="dl">
-        <div><dt>{t('cinema')}</dt><dd>{lang === 'ar' ? `سينما العراق — ${cinema.cityAr}` : cinema.name}</dd></div>
+        <div><dt>{t('cinema')}</dt><dd>{lang === 'ar' ? `السينما العراقية — ${cinema.cityAr}` : cinema.name}</dd></div>
         <div><dt>{t('hall')}</dt><dd>{lang === 'ar' ? hall.nameAr : hall.name}</dd></div>
         <div><dt>{t('date')}</dt><dd className="num">{formatDate(showtime.date, lang, { day: 'numeric', month: 'short', year: 'numeric' })}</dd></div>
         <div><dt>{t('showtime')}</dt><dd className="num">{formatTime(showtime.time, lang)}</dd></div>

@@ -5,7 +5,7 @@ import { buildSeatGeometry } from './seatGeometry'
 import { blobTexture, checkTexture, crossTexture, glowTexture } from './textures'
 import { PITCH, SEAT_W } from './layout'
 
-const BASE: Record<SeatType, string> = { standard: '#7a7067', premium: '#86735c', couple: '#76696d' }
+const BASE: Record<SeatType, string> = { standard: '#736d68', premium: '#8d9299', couple: '#7a6e72' }
 const COLOR_SELECTED = new THREE.Color('#e5423f')
 const COLOR_RESERVED = new THREE.Color('#332c2b')
 const COLOR_DISABLED = new THREE.Color('#241e1e')
@@ -68,7 +68,7 @@ export class SeatsLayer {
     const prem = ps.filter((p) => p.seat.type === 'premium')
     if (prem.length) {
       const g = new THREE.BoxGeometry(SEAT_W * 0.5, 0.045, 0.1)
-      const m = new THREE.MeshStandardMaterial({ color: '#c9a063', roughness: 0.4, metalness: 0.5, emissive: '#6b4b1f', emissiveIntensity: 0.55 })
+      const m = new THREE.MeshStandardMaterial({ color: '#d6d9dd', roughness: 0.35, metalness: 0.6, emissive: '#4a4d52', emissiveIntensity: 0.55 })
       this.stripes = new THREE.InstancedMesh(g, m, prem.length)
       this.stripes.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
       this.stripes.frustumCulled = false
