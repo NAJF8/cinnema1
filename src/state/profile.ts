@@ -65,10 +65,10 @@ export type TierId = (typeof TIERS)[number]['id']
 
 export const pointsFor = (b: Pick<Booking, 'total'>) => Math.floor(b.total / POINT_UNIT)
 
-export function loyalty(bookings: Booking[], phone: string) {
+export function loyalty(bookings: Booking[], phone: string, spent = 0) {
   const mine = bookings.filter((b) => b.status === 'confirmed' && normPhone(b.phone) === phone)
   const points = mine.reduce((n, b) => n + pointsFor(b), 0)
   const idx = TIERS.reduce((a, tier, i) => (points >= tier.min ? i : a), 0)
   const next = TIERS[idx + 1]
-  return { mine, points, tier: TIERS[idx].id as TierId, next, toNext: next ? next.min - points : 0, progress: next ? (points - TIERS[idx].min) / (next.min - TIERS[idx].min) : 1 }
+  return { mine, points, balance: Math.max(0, points - spent), tier: TIERS[idx].id as TierId, next, toNext: next ? next.min - points : 0, progress: next ? (points - TIERS[idx].min) / (next.min - TIERS[idx].min) : 1 }
 }

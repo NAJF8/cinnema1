@@ -6,8 +6,9 @@ import { useAsync } from '../lib/useAsync'
 import { useI18n, type Key } from '../i18n'
 import { useBooking } from '../state/booking'
 import type { PaymentMethod } from '../domain/types'
-import { useProfile } from '../state/profile'
+import { normPhone, useProfile } from '../state/profile'
 import { useNotify } from '../state/notify'
+import { useVouchers, vouchersOf } from '../state/vouchers'
 import { basketLines, basketTotal, useBasket } from '../state/basket'
 import { EXTRAS } from '../data/extras'
 import { IconMinus, IconPlus } from '../components/Icons'
@@ -54,6 +55,8 @@ function CheckoutForm({ data, showtimeId, seatIds, holdUntil, onDone }: { data: 
   const [errors, setErrors] = useState<{ name?: boolean; phone?: boolean }>({})
   const [busy, setBusy] = useState(false)
   const [conflict, setConflict] = useState<string | null>(null)
+  const allVouchers = useVouchers((x) => x.vouchers)
+  const [useIds, setUseIds] = useState<string[]>([])
   const qty = useBasket((x) => x.qty)
   const addFood = useBasket((x) => x.add)
   const clearFood = useBasket((x) => x.clear)
@@ -84,10 +87,11 @@ function CheckoutForm({ data, showtimeId, seatIds, holdUntil, onDone }: { data: 
     setConflict(null)
     const minWait = new Promise((r) => setTimeout(r, 2300))
     try {
-      const [booking] = await Promise.all([api.createBooking({ showtimeId, seatIds, paymentMethod: method, customerName: name.trim(), phone: phone.trim(), extras: basketLines(qty).map((l) => ({ id: l.item.id, qty: l.qty })) }), minWait])
+      const [booking] = await Promise.all([api.createBooking({ showtimeId, seatIds, paymentMethod: method, customerName: name.trim(), phone: phone.trim(), extras: basketLines(qty).map((l) => ({ id: l.item.id, qty: l.qty })), credit: creditUsed }), minWait])
       onDone()
       useNotify.getState().onBooked({ bookingId: booking.id, movieId: data.movie.id, cinemaId: data.showtime.cinemaId, date: data.showtime.date, time: data.showtime.time, seats: booking.seats.map((s) => s.id).join(', ') })
       clearFood()
+      if (usable.length) useVouchers.getState().markUsed(usable.filter((v) => useIds.includes(v.id)).map((v) => v.id), booking.id)
       nav(`/ticket/${booking.id}`, { state: { fresh: true }, replace: true })
     } catch (err) {
       setBusy(false)
@@ -98,7 +102,10 @@ function CheckoutForm({ data, showtimeId, seatIds, holdUntil, onDone }: { data: 
 
   const seatsTotal = seats.reduce((n, x) => n + x.price, 0)
   const foodTotal = basketTotal(qty)
-  const total = seatsTotal + foodTotal
+  const usable = prof && normPhone(phone) === prof.phone ? vouchersOf(allVouchers, prof.phone).filter((v) => !v.usedBookingId) : []
+  const gross = seatsTotal + foodTotal
+  const creditUsed = Math.min(gross, usable.filter((v) => useIds.includes(v.id)).reduce((n, v) => n + v.value, 0))
+  const total = gross - creditUsed
   const title = lang === 'ar' ? data.movie.arabicTitle : data.movie.title
   return (
     <PageFade>
@@ -152,6 +159,23 @@ function CheckoutForm({ data, showtimeId, seatIds, holdUntil, onDone }: { data: 
             </ul>
             {foodTotal > 0 && <p className="foodpick__sum" aria-live="polite"><span>{t('food_subtotal')}</span><b className="num">{formatIQD(foodTotal, lang)}</b></p>}
           </fieldset>
+
+          {usable.length > 0 && (
+            <fieldset className="foodpick vpick">
+              <legend>{t('use_voucher')}</legend>
+              <ul>
+                {usable.map((v) => (
+                  <li key={v.id}>
+                    <label>
+                      <input type="checkbox" checked={useIds.includes(v.id)} onChange={(e) => setUseIds((ids) => (e.target.checked ? [...ids, v.id] : ids.filter((x) => x !== v.id)))} />
+                      <span className="foodpick__name"><b className="num">{formatIQD(v.value, lang)}</b><small className="num" dir="ltr">{v.code}</small></span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+              {creditUsed > 0 && <p className="foodpick__sum" aria-live="polite"><span>{t('voucher_discount')}</span><b className="num">−{formatIQD(creditUsed, lang)}</b></p>}
+            </fieldset>
+          )}
 
           <div role="radiogroup" aria-label={t('payment')} className="pay pay--compact">
             {METHODS.map((m) => (

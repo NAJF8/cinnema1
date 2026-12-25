@@ -123,6 +123,7 @@ export function TicketView({ booking, showtime, fresh }: { booking: Booking; sho
             <div><dt>{t('hall')}</dt><dd>{lang === 'ar' ? hall.nameAr : hall.name} <span className={`hbadge hbadge--${hall.hallClass}`}>{t(`hall_class_${hall.hallClass}`)}</span></dd></div>
             <div><dt>{t('seats')}</dt><dd className="big num">{booking.seats.map((s) => s.id).join(', ')}</dd></div>
             {booking.extras && booking.extras.length > 0 && <div><dt>{t('food')}</dt><dd className="num">{booking.extras.map((x) => { const e = extraById(x.id); return `${x.qty}× ${e ? (lang === 'ar' ? e.ar : e.en) : x.id}` }).join(' · ')}</dd></div>}
+            {booking.discount ? <div><dt>{t('voucher_discount')}</dt><dd className="num">−{formatIQD(booking.discount, lang)}</dd></div> : null}
             <div><dt>{t('total')}</dt><dd className="num">{formatIQD(booking.total, lang)}</dd></div>
           </motion.dl>
         </div>

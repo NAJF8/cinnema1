@@ -10,6 +10,7 @@ All data, payments and bookings are **fictional demo data** (no payment integrat
 - **Seat picker**: instanced 3D seats, view-from-seat, lights toggle, 2D mini map, seat-count stepper, auto-pick of adjacent seats, 5:00 hold timer.
 - **Accessible seating**: each hall has two wheelchair spaces beside the aisle in a middle row (`RowSpec.accessible`, seat numbers). They show as a blue floor marker in 3D and a wheelchair icon on the 2D map, are priced as standard seats, and the neighbouring seats are flagged as companion seats. The seat-view camera drops to wheelchair eye height.
 - **Reminders & notifications**: after booking, a default 1-hour reminder is set; change it (30 min, 1 h, 3 h, 1 day) on the ticket page. Bell in the header opens the notification centre; optional browser notifications; "Add to calendar" downloads an .ics with an alarm. Alerts only fire while the site is open (no push backend).
+- **Loyalty**: points balance (1 per 1,000 IQD), tier progress by lifetime points, stats, points history, redeemable discount vouchers (50 / 100 / 250 points) kept in a wallet and applied at checkout. Demo only: stored in this browser.
 - **Ticket**: QR code, share as PNG (Web Share, or download as fallback), My tickets list.
 - **Loyalty** (Account tab): local demo profile and card, 1 point per 1,000 IQD, computed from local bookings.
 - **Extras**: demo food basket; it is not attached to bookings yet.

@@ -4,7 +4,8 @@ import { motion } from 'framer-motion'
 import { useI18n } from '../i18n'
 import { api } from '../api/repository'
 import { useAsync } from '../lib/useAsync'
-import { loyalty, normPhone, useProfile } from '../state/profile'
+import { loyalty, normPhone, pointsFor, TIERS, useProfile } from '../state/profile'
+import { REWARDS, spentPoints, useVouchers, vouchersOf } from '../state/vouchers'
 import { Footer, PageFade } from '../components/Chrome'
 import { formatIQD } from '../lib/format'
 import { fileToAvatar } from '../lib/avatar'
@@ -37,7 +38,25 @@ export default function Account() {
     if (!en && !ep) create(name, normPhone(phone))
   }
 
-  const L = profile && res.status === 'ready' ? loyalty(res.data, profile.phone) : null
+  const allVouchers = useVouchers((s) => s.vouchers)
+  const redeem = useVouchers((s) => s.redeem)
+  const [msg, setMsg] = useState<string | null>(null)
+  const mine = profile ? vouchersOf(allVouchers, profile.phone) : []
+  const L = profile && res.status === 'ready' ? loyalty(res.data, profile.phone, spentPoints(allVouchers, profile.phone)) : null
+  const ready = mine.filter((v) => !v.usedBookingId).length
+  const doRedeem = (id: string) => {
+    if (!profile || !L) return
+    const v = redeem(profile.phone, id, L.balance)
+    setMsg(v ? t('redeemed_ok', v.code) : null)
+  }
+  const history = L
+    ? [
+        ...L.mine.map((b) => ({ key: b.id, at: Date.parse(b.createdAt), pts: pointsFor(b), label: b.id })),
+        ...mine.map((v) => ({ key: v.id, at: v.at, pts: -v.cost, label: t('history_redeem') })),
+      ]
+        .sort((a, b) => b.at - a.at)
+        .slice(0, 12)
+    : []
   return (
     <PageFade>
       <div className="acc">
@@ -65,7 +84,7 @@ export default function Account() {
                 <img src={`${import.meta.env.BASE_URL}brand/logo.png`} alt="" width={78} height={45} />
                 <span className="lcard__tier">{t(`tier_${L?.tier ?? 'silver'}`)}</span>
               </div>
-              <div className="lcard__pts"><b className="num">{L ? L.points : '—'}</b><span>{t('points')}</span></div>
+              <div className="lcard__pts"><b className="num">{L ? L.balance : '—'}</b><span>{t('points')}</span></div>
               <div className="lcard__bottom">
                 <span className="lcard__name">{profile.avatar && <img className="lcard__ph" src={profile.avatar} alt="" />}{profile.name}</span>
                 <span className="lcard__id num" dir="ltr">{profile.memberId}</span>
@@ -75,7 +94,7 @@ export default function Account() {
             {L && (
               <div className="acc__prog">
                 <div className="acc__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(L.progress * 100)}><i style={{ width: `${L.progress * 100}%` }} /></div>
-                <small>{L.next ? t('to_next_tier', L.toNext, t(`tier_${L.next.id}`)) : t('top_tier')}</small>
+                <small>{L.next ? t('to_next_tier', L.toNext, t(`tier_${L.next.id}`)) : t('top_tier')} · {t('pts_lifetime', L.points)}</small>
               </div>
             )}
 
@@ -91,11 +110,73 @@ export default function Account() {
               {photoErr && <span className="err" role="alert">{t('photo_err')}</span>}
             </div>
 
-            <ul className="xlist">
-              <li className="xrow"><span><b>{t('bookings_count')}</b></span><Link to="/tickets" className="chip num">{L?.mine.length ?? 0}</Link></li>
-              <li className="xrow"><span><b>{t('total_spent')}</b></span><span className="num">{formatIQD(L?.mine.reduce((n, b) => n + b.total, 0) ?? 0, lang)}</span></li>
-              <li className="xrow"><span><b>{t('how_points')}</b><small>{t('how_points_d')}</small></span></li>
-            </ul>
+            <section className="accsec" aria-labelledby="acc-stats">
+              <h2 id="acc-stats">{t('acc_stats')}</h2>
+              <div className="stats">
+                <Link to="/tickets" className="stat"><b className="num">{L?.mine.length ?? 0}</b><span>{t('bookings_count')}</span></Link>
+                <div className="stat"><b className="num">{formatIQD(L?.mine.reduce((n, b) => n + b.total, 0) ?? 0, lang)}</b><span>{t('total_spent')}</span></div>
+                <div className="stat"><b className="num">{ready}</b><span>{t('acc_vouchers_n')}</span></div>
+              </div>
+            </section>
+
+            <section className="accsec" aria-labelledby="acc-rw">
+              <h2 id="acc-rw">{t('rewards_title')}</h2>
+              <p className="accsec__note">{t('rewards_note')}</p>
+              <ul className="rewards">
+                {REWARDS.map((r) => {
+                  const ok = !!L && L.balance >= r.cost
+                  return (
+                    <li key={r.id}>
+                      <span><b className="num">{t('reward_label', formatIQD(r.value, lang))}</b><small className="num">{r.cost} {t('points')}{!ok && L ? ` · ${t('redeem_need', r.cost - L.balance)}` : ''}</small></span>
+                      <button type="button" className="btn btn--red" disabled={!ok} onClick={() => doRedeem(r.id)}>{t('redeem')}</button>
+                    </li>
+                  )
+                })}
+              </ul>
+              <p className="sr-only" role="status" aria-live="polite">{msg}</p>
+              {msg && <p className="accsec__ok">{msg}</p>}
+            </section>
+
+            <section className="accsec" aria-labelledby="acc-wal">
+              <h2 id="acc-wal">{t('wallet_title')}</h2>
+              {mine.length === 0 ? <p className="accsec__note">{t('wallet_empty')}</p> : (
+                <ul className="wallet">
+                  {mine.map((v) => (
+                    <li key={v.id} className={v.usedBookingId ? 'is-used' : ''}>
+                      <span><b className="num">{formatIQD(v.value, lang)}</b><small className="num" dir="ltr">{v.code}</small></span>
+                      <i>{v.usedBookingId ? t('voucher_used') : t('voucher_ready')}</i>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="accsec" aria-labelledby="acc-hist">
+              <h2 id="acc-hist">{t('history_title')}</h2>
+              {history.length === 0 ? <p className="accsec__note">{t('history_empty')}</p> : (
+                <ul className="hist">
+                  {history.map((h) => (
+                    <li key={h.key}>
+                      <span><b className="num" dir="ltr">{h.label}</b><small className="num">{new Date(h.at).toLocaleDateString(lang === 'ar' ? 'ar-IQ-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</small></span>
+                      <strong className={`num ${h.pts < 0 ? 'neg' : 'pos'}`} dir="ltr">{h.pts > 0 ? '+' : ''}{h.pts}</strong>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="accsec" aria-labelledby="acc-tiers">
+              <h2 id="acc-tiers">{t('tiers_title')}</h2>
+              <ol className="tiers">
+                {TIERS.map((tr, i) => (
+                  <li key={tr.id} className={L?.tier === tr.id ? 'is-on' : ''}>
+                    <b>{t(`tier_${tr.id}`)}</b>
+                    <small className="num">{t('tier_range', tr.min, TIERS[i + 1] ? ` – ${TIERS[i + 1].min - 1}` : '+')}</small>
+                  </li>
+                ))}
+              </ol>
+              <p className="accsec__note"><b>{t('how_points')}</b> {t('how_points_d')}</p>
+            </section>
           </>
         )}
 

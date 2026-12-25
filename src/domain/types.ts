@@ -112,6 +112,8 @@ export interface Booking {
   seats: { id: string; type: SeatType; price: number }[]
   /** Food and drinks ordered with the booking (prices at booking time). */
   extras?: { id: string; qty: number; price: number }[]
+  /** Loyalty voucher credit already taken off `total`. */
+  discount?: number
   total: number
   status: 'confirmed' | 'cancelled'
   paymentMethod: PaymentMethod

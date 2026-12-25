@@ -759,3 +759,28 @@ html:has(.ck) .header { display: none; }
 .remind__chips button { min-height: 44px; padding-inline: 16px; border-radius: 999px; border: 1px solid var(--line-strong); font-weight: 600; }
 .remind__chips button[aria-checked='true'] { background: var(--red); border-color: var(--red); color: #fff; }
 .remind__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Account & loyalty */
+.accsec { display: grid; gap: 10px; }
+.accsec h2 { margin: 6px 0 0; font-size: 17px; font-weight: 600; }
+.accsec__note { margin: 0; color: var(--mute); font-size: 14px; line-height: 1.6; }
+.accsec__ok { margin: 0; color: #7fd28f; font-size: 14px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { display: grid; gap: 4px; align-content: start; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--ink-1); min-width: 0; }
+.stat b { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.stat span { color: var(--mute); font-size: 12px; }
+.rewards, .wallet, .hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rewards li, .wallet li, .hist li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--ink-1); }
+.rewards li > span, .wallet li > span, .hist li > span { display: grid; gap: 2px; min-width: 0; }
+.rewards small, .wallet small, .hist small { color: var(--mute); }
+.rewards .btn { min-height: 44px; padding-inline: 18px; }
+.wallet i { font-style: normal; font-size: 13px; color: #7fd28f; border: 1px solid currentColor; border-radius: 999px; padding: 2px 10px; }
+.wallet li.is-used { opacity: 0.55; }
+.wallet li.is-used i { color: var(--mute); }
+.hist .pos { color: #7fd28f; } .hist .neg { color: var(--red); }
+.tiers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tiers li { display: grid; gap: 2px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; text-align: center; }
+.tiers li.is-on { border-color: var(--red); background: rgba(229, 66, 63, 0.08); }
+.tiers small { color: var(--mute); font-size: 12px; }
+.vpick label { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; cursor: pointer; }
+.vpick input { width: 22px; height: 22px; accent-color: var(--red); flex: none; }

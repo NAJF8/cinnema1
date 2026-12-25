@@ -30,6 +30,8 @@ export interface CreateBookingInput {
   customerName: string
   phone: string
   extras?: { id: string; qty: number }[]
+  /** Voucher credit in IQD (demo: validated client-side). */
+  credit?: number
 }
 
 export class SeatConflictError extends Error {
@@ -173,13 +175,16 @@ export const mockRepository: CinemaRepository = {
     const bad = input.seatIds.filter((_id, i) => !chosen[i] || chosen[i]!.status !== 'available')
     if (bad.length) throw new SeatConflictError(bad)
     const extras = (input.extras ?? []).flatMap((x) => { const e = extraById(x.id); return e && x.qty > 0 ? [{ id: e.id, qty: Math.min(10, Math.floor(x.qty)), price: e.price }] : [] })
+    const gross = chosen.reduce((n, s) => n + s!.price, 0) + extras.reduce((n, x) => n + x.price * x.qty, 0)
+    const discount = Math.min(gross, Math.max(0, Math.floor(input.credit ?? 0)))
     const booking: Booking = {
       id: bookingId(),
       userId: userId(),
       showtimeId: showtime.id,
       seats: chosen.map((s) => ({ id: s!.id, type: s!.type, price: s!.price })),
       ...(extras.length ? { extras } : {}),
-      total: chosen.reduce((n, s) => n + s!.price, 0) + extras.reduce((n, x) => n + x.price * x.qty, 0),
+      ...(discount ? { discount } : {}),
+      total: gross - discount,
       status: 'confirmed',
       paymentMethod: input.paymentMethod,
       customerName: input.customerName,
