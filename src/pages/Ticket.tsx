@@ -90,7 +90,7 @@ export function TicketView({ booking, showtime, fresh }: { booking: Booking; sho
 
   return (
     <PageFade className="ticketpage">
-      <div className="ticketpage__bg" aria-hidden><Art movie={movie} variant="backdrop" /></div>
+      <div className="ticketpage__bg" aria-hidden><div className="blurbg"><Art movie={movie} variant="poster" /></div></div>
       <motion.div className="tkhead" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.7, ease }}>
         <span className="chip" style={{ justifySelf: 'center', color: 'var(--ok)', borderColor: 'rgba(123,184,146,.4)' }}><IconCheck width={16} height={16} /> {t('demo_ticket')}</span>
         <h1 className="display">{t('ticket_title')}</h1>

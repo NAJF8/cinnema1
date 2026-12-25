@@ -57,7 +57,7 @@ export default function MovieDetail() {
 
   return (
     <PageFade className="detail">
-      <div className="detail__bg" aria-hidden><Art movie={movie} variant="backdrop" /></div>
+      <div className="detail__bg" aria-hidden><div className="blurbg"><Art movie={movie} variant="poster" /></div></div>
       <div className="container">
         <div className="detail__top">
           <motion.div className="detail__poster" initial={{ opacity: 0, y: 30, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 1, ease }}>

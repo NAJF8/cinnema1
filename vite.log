@@ -26,3 +26,7 @@
 1:38:20 PM [vite] (client) hmr update /src/pages/Browse.tsx, /src/pages/Account.tsx, /src/pages/MovieDetail.tsx, /src/pages/Seats.tsx, /src/pages/Checkout.tsx, /src/pages/MyTickets.tsx, /src/pages/Embed.tsx, /src/pages/Ticket.tsx, /src/components/BookFlow.tsx
 1:38:20 PM [vite] (client) hmr update /src/pages/MovieDetail.tsx
 1:38:20 PM [vite] (client) hmr update /src/i18n/index.tsx
+1:38:57 PM [vite] (client) hmr update /src/pages/MovieDetail.tsx
+1:38:57 PM [vite] (client) hmr update /src/styles/global.css
+1:38:57 PM [vite] (client) hmr update /src/pages/Ticket.tsx
+1:39:04 PM [vite] (client) hmr update /src/styles/global.css

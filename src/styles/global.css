@@ -194,7 +194,7 @@ html[lang='ar'] .mcard__over strong { font-family: var(--font-ar); font-weight: 
 .detail__poster { width: min(46vw, 220px); aspect-ratio: 2 / 3; border-radius: 6px; overflow: hidden; box-shadow: 0 30px 60px -20px #000, 0 0 0 1px var(--line-strong); }
 .detail__poster svg { width: 100%; height: 100%; }
 .detail__copy { display: grid; gap: 14px; align-content: end; max-width: 720px; }
-.detail__title { font-size: clamp(44px, 8vw, 104px); }
+.detail__title { font-size: clamp(36px, 5.6vw, 72px); line-height: 1.05; }
 .detail__syn { color: var(--paper-dim); max-width: 62ch; font-size: 17px; }
 .facts { display: flex; flex-wrap: wrap; gap: 8px 32px; color: var(--mute); font-size: 14px; }
 .facts b { color: var(--paper); font-weight: 500; display: block; }
@@ -680,3 +680,9 @@ html:has(.ck) .header { display: none; }
 .acc__bar i { display: block; height: 100%; background: var(--red); border-radius: 3px; transition: width 0.8s var(--ease-out); }
 .acc__prog small { color: var(--mute); }
 .ticket__pts { justify-self: center; color: #d7a62e; font-weight: 600; font-size: 14px; }
+
+.blurbg { position: absolute; inset: -60px; filter: blur(36px) saturate(1.25); transform: scale(1.1); opacity: 0.7; }
+.blurbg > * { width: 100%; height: 100%; object-fit: cover; display: block; }
+.detail__bg .blurbg { inset: -60px -60px -60px -60px; }
+.detail__bg, .ticketpage__bg { overflow: hidden; }
+.detail__bg { inset-inline: 0; width: 100%; }
