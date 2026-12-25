@@ -9,8 +9,9 @@ import { cinemaName } from '../lib/names'
 import { useI18n } from '../i18n'
 import { Art } from '../components/Art'
 import { ErrorState, Loader, PageFade } from '../components/Chrome'
-import { IconCheck } from '../components/Icons'
+import { IconCheck, IconShare } from '../components/Icons'
 import { formatDate, formatIQD, formatTime } from '../lib/format'
+import { makeTicketImage } from '../lib/ticketImage'
 import type { Booking, Showtime } from '../domain/types'
 
 const ease = [0.16, 1, 0.3, 1] as const
@@ -43,6 +44,37 @@ export function TicketView({ booking, showtime, fresh }: { booking: Booking; sho
   const cinema = cinemas.find((c) => c.id === showtime.cinemaId)!
   const hall = halls.find((h) => h.id === showtime.hallId)!
   const [qr, setQr] = useState<string | null>(null)
+  const [sharing, setSharing] = useState(false)
+  const [shareMsg, setShareMsg] = useState<string | null>(null)
+  const shareTicket = async () => {
+    if (!qr || sharing) return
+    setSharing(true)
+    setShareMsg(null)
+    try {
+      const blob = await makeTicketImage({
+        booking, showtime, movie, cinema, hall, lang, qrDataUrl: qr,
+        posterSvg: document.querySelector<SVGElement>('.ticket__poster .t svg'),
+        logoUrl: `${import.meta.env.BASE_URL}brand/logo.png`,
+        labels: { date: t('date'), time: t('showtime'), hall: t('hall'), seats: t('seats'), total: t('total'), bookingId: t('booking_id'), demo: t('demo_ticket'), note: t('qr_note') },
+      })
+      const file = new File([blob], `ticket-${booking.id}.png`, { type: 'image/png' })
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: `${t('brand')} — ${booking.id}` })
+      } else {
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = file.name
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(url), 4000)
+        setShareMsg(t('ticket_saved'))
+      }
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') setShareMsg(t('error_generic'))
+    } finally {
+      setSharing(false)
+    }
+  }
   useEffect(() => {
     // Demo payload only: not a real validated ticket.
     QRCode.toDataURL(`CINEMA-IRAQ-DEMO|${booking.id}|${showtime.id}|${booking.seats.map((s) => s.id).join(',')}`, { margin: 0, width: 320, errorCorrectionLevel: 'M', color: { dark: '#0a0909', light: '#ffffff' } }).then(setQr)
@@ -100,9 +132,14 @@ export function TicketView({ booking, showtime, fresh }: { booking: Booking; sho
       </motion.article>
 
       <motion.div className="tkactions" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: fresh ? 1.6 : 0.6 }}>
+        <button className="btn btn--red" onClick={shareTicket} disabled={!qr || sharing}>
+          <IconShare width={20} height={20} /> {sharing ? t('loading') : t('share_ticket')}
+        </button>
         <Link to="/" className="btn btn--primary">{t('home')}</Link>
         <Link to="/tickets" className="btn btn--ghost">{t('my_tickets')}</Link>
       </motion.div>
+      <p className="sr-only" role="status" aria-live="polite">{shareMsg}</p>
+      {shareMsg && <p style={{ color: 'var(--paper-dim)', fontSize: 14 }}>{shareMsg}</p>}
     </PageFade>
   )
 }
