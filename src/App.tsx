@@ -5,6 +5,8 @@ import { ErrorBoundary, Header } from './components/Chrome'
 import { TabBar } from './components/AppChrome'
 import Browse from './pages/Browse'
 import Cinemas from './pages/Cinemas'
+import Extras from './pages/Extras'
+import Account from './pages/Account'
 import MovieDetail from './pages/MovieDetail'
 import Seats from './pages/Seats'
 import Checkout from './pages/Checkout'
@@ -54,6 +56,8 @@ export default function App() {
               <Route path="/" element={<Browse />} />
               <Route path="/movies" element={<Navigate to="/" replace />} />
               <Route path="/cinemas" element={<Cinemas />} />
+              <Route path="/extras" element={<Extras />} />
+              <Route path="/account" element={<Account />} />
               <Route path="/movie/:id" element={<MovieDetail />} />
               <Route path="/showtime/:id/seats" element={<Seats />} />
               <Route path="/checkout" element={<Checkout />} />

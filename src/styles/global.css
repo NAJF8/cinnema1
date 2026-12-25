@@ -490,7 +490,7 @@ html.embed body { overscroll-behavior: none; }
 .header__in .nav { margin-inline-start: auto; }
 @media (max-width: 959px) { .nav .nav__link { display: none; } .header__in { justify-content: space-between; } .header__in .nav { margin: 0; } }
 
-.tabbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 60; display: grid; grid-template-columns: repeat(3, 1fr); background: rgba(12, 12, 13, 0.96); backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-bottom: var(--safe-b); }
+.tabbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 60; display: grid; grid-template-columns: repeat(5, 1fr); background: rgba(12, 12, 13, 0.96); backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-bottom: var(--safe-b); }
 .tabbar a { display: grid; justify-items: center; gap: 3px; padding: 9px 4px 8px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); min-height: 56px; position: relative; }
 .tabbar a.is-on, .tabbar a[aria-current='page'] { color: var(--red); }
 .tabbar a.is-on::before, .tabbar a[aria-current='page']::before { content: ''; position: absolute; top: 0; width: 28px; height: 2px; background: var(--red); border-radius: 2px; }
@@ -591,3 +591,10 @@ html.embed body { overscroll-behavior: none; }
 .holdtime { color: var(--red); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 13px; letter-spacing: 0.06em; }
 .holdtime.is-low { animation: pulse 1s infinite; }
 @keyframes pulse { 50% { opacity: 0.4; } }
+.xlist { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 10px; }
+.xrow { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--ink-1); justify-content: space-between; }
+.xrow > span:not(.xrow__dot) { flex: 1; display: grid; gap: 2px; }
+.xrow small { color: var(--mute); }
+.xrow__dot { width: 44px; height: 44px; border-radius: 12px; flex: none; }
+.xcart { position: sticky; bottom: calc(64px + var(--safe-b)); display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; padding: 14px 16px; border-radius: 14px; background: var(--ink-3); border: 1px solid var(--line-strong); margin-bottom: 30px; }
+@media (min-width: 960px) { .xcart { bottom: 16px; } }

@@ -26,6 +26,8 @@ export function Header() {
         <nav className="nav" aria-label="Primary">
           <NavLink to="/" end className="nav__link">{t('nav_movies')}</NavLink>
           <NavLink to="/cinemas" className="nav__link">{t('tab_cinemas')}</NavLink>
+          <NavLink to="/extras" className="nav__link">{t('tab_extras')}</NavLink>
+          <NavLink to="/account" className="nav__link">{t('tab_account')}</NavLink>
           <NavLink to="/tickets" className="nav__link">{t('nav_tickets')}</NavLink>
           <button className="lang" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} lang={lang === 'ar' ? 'en' : 'ar'}>
             {t('lang_switch')}

@@ -37,6 +37,7 @@ export default function MyTickets() {
                     <div className="t"><Art movie={m} variant="poster" /></div>
                     <div>
                       <b>{lang === 'ar' ? m.arabicTitle : m.title}</b>
+                      <span className={`hbadge hbadge--${h.hallClass}`} style={{ marginBottom: 4 }}>{t(`hall_class_${h.hallClass}`)}</span>
                       <small className="num">{formatDate(st!.date, lang)} · {formatTime(st!.time, lang)} · {lang === 'ar' ? h.nameAr : h.name}</small>
                     </div>
                     <span className="chip num">{b.seats.map((s) => s.id).join(', ')}</span>

@@ -17,27 +17,27 @@ const block = (n: number, count: number, type: RowSpec['type'], from = 0) => Arr
 const TEMPLATES: Record<Hall['hallClass'], { name: string; nameAr: string; aisleAfter: number; rows: RowSpec[] }> = {
   regular: {
     name: 'Regular', nameAr: 'عادية', aisleAfter: 6,
-    rows: rows([['A', 'standard', 12, [1, 12]], ...block(5, 12, 'standard', 1), ...block(3, 12, 'premium', 6), ['J', 'couple', 6]]),
+    rows: rows([['A', 'standard', 12, [1, 12]], ...block(5, 12, 'standard', 1), ...block(3, 12, 'premium', 6), ['J', 'premium', 12]]),
   },
   vip: {
     name: 'VIP', nameAr: 'VIP', aisleAfter: 4,
-    rows: rows([...block(5, 8, 'premium'), ['F', 'couple', 4]]),
+    rows: rows([...block(5, 8, 'premium'), ['F', 'premium', 8]]),
   },
   gold: {
     name: 'Gold Class', nameAr: 'غولد كلاس', aisleAfter: 3,
-    rows: rows([...block(4, 6, 'premium'), ['E', 'couple', 3]]),
+    rows: rows([...block(4, 6, 'premium'), ['E', 'premium', 6]]),
   },
   atmos: {
     name: 'Dolby Atmos', nameAr: 'أتموس', aisleAfter: 7,
-    rows: rows([['A', 'standard', 14, [1, 14]], ...block(4, 14, 'standard', 1), ...block(4, 14, 'premium', 5), ['J', 'couple', 6]]),
+    rows: rows([['A', 'standard', 14, [1, 14]], ...block(4, 14, 'standard', 1), ...block(4, 14, 'premium', 5), ['J', 'premium', 12]]),
   },
   max: {
     name: 'MAX', nameAr: 'ماكس', aisleAfter: 7,
-    rows: rows([['A', 'standard', 14, [1, 14]], ...block(5, 14, 'standard', 1), ...block(4, 14, 'premium', 6), ['K', 'couple', 6]]),
+    rows: rows([['A', 'standard', 14, [1, 14]], ...block(5, 14, 'standard', 1), ...block(4, 14, 'premium', 6), ['K', 'premium', 12]]),
   },
   imax: {
     name: 'I MAX', nameAr: 'آي ماكس', aisleAfter: 8,
-    rows: rows([['A', 'standard', 16, [1, 16]], ...block(5, 16, 'standard', 1), ...block(5, 16, 'premium', 6), ['L', 'couple', 7]]),
+    rows: rows([['A', 'standard', 16, [1, 16]], ...block(5, 16, 'standard', 1), ...block(5, 16, 'premium', 6), ['L', 'premium', 14]]),
   },
   outdoor: {
     name: 'Outdoor', nameAr: 'سينما مفتوحة', aisleAfter: 7,

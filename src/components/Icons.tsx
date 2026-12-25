@@ -33,5 +33,7 @@ export const IconShare = (p: P) => (<svg {...base} {...p}><path d="M12 15V4M8 8l
 export const IconPin = (p: P) => (<svg {...base} {...p}><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" /><circle cx="12" cy="10" r="2.4" /></svg>)
 export const IconFilm = (p: P) => (<svg {...base} {...p}><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M8 5l-2 5M13 5l-2 5M18 5l-2 5" /></svg>)
 export const IconBuilding = (p: P) => (<svg {...base} {...p}><path d="M5 21V8l7-4 7 4v13M3 21h18M9 21v-5h6v5M9 11h.01M15 11h.01" /></svg>)
+export const IconBasket = (p: P) => (<svg {...base} {...p}><path d="M5 10h14l-1.5 9a1 1 0 0 1-1 .8h-9a1 1 0 0 1-1-.8L5 10ZM9 10l3-6 3 6" /></svg>)
+export const IconUser = (p: P) => (<svg {...base} {...p}><circle cx="12" cy="8" r="3.6" /><path d="M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5" /></svg>)
 export const IconMinus = (p: P) => (<svg {...base} {...p}><path d="M5 12h14" /></svg>)
 export const IconPlus = (p: P) => (<svg {...base} {...p}><path d="M12 5v14M5 12h14" /></svg>)

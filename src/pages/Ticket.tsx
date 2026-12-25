@@ -114,7 +114,7 @@ export function TicketView({ booking, showtime, fresh }: { booking: Booking; sho
           <motion.dl {...item(1)}>
             <div><dt>{t('date')}</dt><dd className="num">{formatDate(showtime.date, lang, { day: 'numeric', month: 'short', year: 'numeric' })}</dd></div>
             <div><dt>{t('showtime')}</dt><dd className="num">{formatTime(showtime.time, lang)}</dd></div>
-            <div><dt>{t('hall')}</dt><dd>{lang === 'ar' ? hall.nameAr : hall.name}</dd></div>
+            <div><dt>{t('hall')}</dt><dd>{lang === 'ar' ? hall.nameAr : hall.name} <span className={`hbadge hbadge--${hall.hallClass}`}>{t(`hall_class_${hall.hallClass}`)}</span></dd></div>
             <div><dt>{t('seats')}</dt><dd className="big num">{booking.seats.map((s) => s.id).join(', ')}</dd></div>
             <div><dt>{t('total')}</dt><dd className="num">{formatIQD(booking.total, lang)}</dd></div>
           </motion.dl>

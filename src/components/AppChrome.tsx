@@ -3,7 +3,7 @@ import { BottomSheet } from './BottomSheet'
 import { useI18n } from '../i18n'
 import { useApp } from '../state/app'
 import { cinemas } from '../data/seed'
-import { IconPin, IconTicket, IconFilm, IconBuilding } from './Icons'
+import { IconPin, IconTicket, IconFilm, IconBuilding, IconBasket, IconUser } from './Icons'
 
 export function LocationSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t, lang } = useI18n()
@@ -47,7 +47,9 @@ export function TabBar() {
     <nav className="tabbar" aria-label="Primary">
       <NavLink to="/" end className={() => (pathname === '/' || pathname.startsWith('/movie') ? 'is-on' : '')}><IconFilm /><span>{t('tab_movies')}</span></NavLink>
       <NavLink to="/cinemas"><IconBuilding /><span>{t('tab_cinemas')}</span></NavLink>
+      <NavLink to="/extras"><IconBasket /><span>{t('tab_extras')}</span></NavLink>
       <NavLink to="/tickets" className={() => (pathname.startsWith('/tickets') || pathname.startsWith('/ticket/') ? 'is-on' : '')}><IconTicket /><span>{t('tab_tickets')}</span></NavLink>
+      <NavLink to="/account"><IconUser /><span>{t('tab_account')}</span></NavLink>
     </nav>
   )
 }
