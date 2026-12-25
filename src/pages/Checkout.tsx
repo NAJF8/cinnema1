@@ -7,6 +7,9 @@ import { useI18n, type Key } from '../i18n'
 import { useBooking } from '../state/booking'
 import type { PaymentMethod } from '../domain/types'
 import { useProfile } from '../state/profile'
+import { basketLines, basketTotal, useBasket } from '../state/basket'
+import { EXTRAS } from '../data/extras'
+import { IconMinus, IconPlus } from '../components/Icons'
 import { sortSeats } from '../components/Summary'
 import { Art } from '../components/Art'
 import { formatDate, formatIQD, formatTime } from '../lib/format'
@@ -50,6 +53,9 @@ function CheckoutForm({ data, showtimeId, seatIds, holdUntil, onDone }: { data: 
   const [errors, setErrors] = useState<{ name?: boolean; phone?: boolean }>({})
   const [busy, setBusy] = useState(false)
   const [conflict, setConflict] = useState<string | null>(null)
+  const qty = useBasket((x) => x.qty)
+  const addFood = useBasket((x) => x.add)
+  const clearFood = useBasket((x) => x.clear)
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
@@ -77,8 +83,9 @@ function CheckoutForm({ data, showtimeId, seatIds, holdUntil, onDone }: { data: 
     setConflict(null)
     const minWait = new Promise((r) => setTimeout(r, 2300))
     try {
-      const [booking] = await Promise.all([api.createBooking({ showtimeId, seatIds, paymentMethod: method, customerName: name.trim(), phone: phone.trim() }), minWait])
+      const [booking] = await Promise.all([api.createBooking({ showtimeId, seatIds, paymentMethod: method, customerName: name.trim(), phone: phone.trim(), extras: basketLines(qty).map((l) => ({ id: l.item.id, qty: l.qty })) }), minWait])
       onDone()
+      clearFood()
       nav(`/ticket/${booking.id}`, { state: { fresh: true }, replace: true })
     } catch (err) {
       setBusy(false)
@@ -87,7 +94,9 @@ function CheckoutForm({ data, showtimeId, seatIds, holdUntil, onDone }: { data: 
     }
   }
 
-  const total = seats.reduce((n, x) => n + x.price, 0)
+  const seatsTotal = seats.reduce((n, x) => n + x.price, 0)
+  const foodTotal = basketTotal(qty)
+  const total = seatsTotal + foodTotal
   const title = lang === 'ar' ? data.movie.arabicTitle : data.movie.title
   return (
     <PageFade>
@@ -104,6 +113,7 @@ function CheckoutForm({ data, showtimeId, seatIds, holdUntil, onDone }: { data: 
             <b>{title}</b>
             <span className="num">{formatDate(data.showtime.date, lang)} · {formatTime(data.showtime.time, lang)}</span>
             <span><i className={`hbadge hbadge--${data.hall.hallClass}`}>{t(`hall_class_${data.hall.hallClass}`)}</i> <span className="num">{seats.map((x) => x.id).join(', ')}</span></span>
+            {foodTotal > 0 && <span className="num">{basketLines(qty).map((l) => `${l.qty}× ${lang === 'ar' ? l.item.ar : l.item.en}`).join(' · ')}</span>}
           </div>
           <strong className="num">{formatIQD(total, lang)}</strong>
         </section>
@@ -122,6 +132,24 @@ function CheckoutForm({ data, showtimeId, seatIds, holdUntil, onDone }: { data: 
             <input id="phone" type="tel" inputMode="tel" autoComplete="tel" dir="ltr" placeholder="07701234567" value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={errors.phone} aria-describedby="phone-hint" style={{ textAlign: lang === 'ar' ? 'right' : 'left' }} />
             {errors.phone && <span id="phone-hint" className="err">{t('err_phone')}</span>}
           </div>
+
+          <fieldset className="foodpick">
+            <legend>{t('add_food')}</legend>
+            <ul>
+              {EXTRAS.map((i) => (
+                <li key={i.id}>
+                  <span className="xrow__dot" style={{ background: i.tone }} aria-hidden />
+                  <span className="foodpick__name"><b>{lang === 'ar' ? i.ar : i.en}</b><small className="num">{formatIQD(i.price, lang)}</small></span>
+                  <div className="stepper" role="group" aria-label={lang === 'ar' ? i.ar : i.en}>
+                    <button type="button" onClick={() => addFood(i.id, -1)} disabled={!qty[i.id]} aria-label="−"><IconMinus width={16} height={16} /></button>
+                    <output className="num">{qty[i.id] ?? 0}</output>
+                    <button type="button" onClick={() => addFood(i.id, 1)} aria-label="+"><IconPlus width={16} height={16} /></button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {foodTotal > 0 && <p className="foodpick__sum" aria-live="polite"><span>{t('food_subtotal')}</span><b className="num">{formatIQD(foodTotal, lang)}</b></p>}
+          </fieldset>
 
           <div role="radiogroup" aria-label={t('payment')} className="pay pay--compact">
             {METHODS.map((m) => (

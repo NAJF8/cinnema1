@@ -40,7 +40,7 @@ export default function MyTickets() {
                       <span className={`hbadge hbadge--${h.hallClass}`} style={{ marginBottom: 4 }}>{t(`hall_class_${h.hallClass}`)}</span>
                       <small className="num">{formatDate(st!.date, lang)} · {formatTime(st!.time, lang)} · {lang === 'ar' ? h.nameAr : h.name}</small>
                     </div>
-                    <span className="chip num">{b.seats.map((s) => s.id).join(', ')}</span>
+                    <span className="chip num">{b.seats.map((s) => s.id).join(', ')}{b.extras?.length ? ` + ${t('food')}` : ''}</span>
                   </Link>
                 </li>
               )

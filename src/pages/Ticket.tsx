@@ -1,3 +1,4 @@
+import { extraById } from '../data/extras'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
@@ -79,7 +80,7 @@ export function TicketView({ booking, showtime, fresh }: { booking: Booking; sho
   }
   useEffect(() => {
     // Demo payload only: not a real validated ticket.
-    QRCode.toDataURL(`CINEMA-IRAQ-DEMO|${booking.id}|${showtime.id}|${booking.seats.map((s) => s.id).join(',')}`, { margin: 0, width: 320, errorCorrectionLevel: 'M', color: { dark: '#0a0909', light: '#ffffff' } }).then(setQr)
+    QRCode.toDataURL(`CINEMA-IRAQ-DEMO|${booking.id}|${showtime.id}|${booking.seats.map((s) => s.id).join(',')}${booking.extras?.length ? '|F:' + booking.extras.map((x) => `${x.id}*${x.qty}`).join(',') : ''}`, { margin: 0, width: 320, errorCorrectionLevel: 'M', color: { dark: '#0a0909', light: '#ffffff' } }).then(setQr)
   }, [booking, showtime])
 
   const item = (i: number) => ({
@@ -119,6 +120,7 @@ export function TicketView({ booking, showtime, fresh }: { booking: Booking; sho
             <div><dt>{t('showtime')}</dt><dd className="num">{formatTime(showtime.time, lang)}</dd></div>
             <div><dt>{t('hall')}</dt><dd>{lang === 'ar' ? hall.nameAr : hall.name} <span className={`hbadge hbadge--${hall.hallClass}`}>{t(`hall_class_${hall.hallClass}`)}</span></dd></div>
             <div><dt>{t('seats')}</dt><dd className="big num">{booking.seats.map((s) => s.id).join(', ')}</dd></div>
+            {booking.extras && booking.extras.length > 0 && <div><dt>{t('food')}</dt><dd className="num">{booking.extras.map((x) => { const e = extraById(x.id); return `${x.qty}× ${e ? (lang === 'ar' ? e.ar : e.en) : x.id}` }).join(' · ')}</dd></div>}
             <div><dt>{t('total')}</dt><dd className="num">{formatIQD(booking.total, lang)}</dd></div>
           </motion.dl>
         </div>

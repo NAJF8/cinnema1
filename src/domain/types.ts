@@ -110,6 +110,8 @@ export interface Booking {
   userId: string
   showtimeId: string
   seats: { id: string; type: SeatType; price: number }[]
+  /** Food and drinks ordered with the booking (prices at booking time). */
+  extras?: { id: string; qty: number; price: number }[]
   total: number
   status: 'confirmed' | 'cancelled'
   paymentMethod: PaymentMethod

@@ -727,3 +727,12 @@ html:has(.ck) .header { display: none; }
 .seat2d[data-type='accessible'][data-status='available']:hover { background: #2563b0; }
 .seat2d[data-companion='true'][data-status='available'] { box-shadow: inset 0 -3px 0 #5b9be0; }
 .seat2d[data-type='accessible'][data-status='reserved'] { background: repeating-linear-gradient(135deg, #14202e 0 4px, #1a2a3c 4px 8px); }
+
+/* Food in checkout */
+.foodpick { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 4px 0; min-width: 0; }
+.foodpick legend { padding: 0 8px; font-weight: 600; }
+.foodpick ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.foodpick li { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+.foodpick__name { flex: 1; display: grid; min-width: 0; }
+.foodpick__name small { color: var(--mute); }
+.foodpick__sum { display: flex; justify-content: space-between; margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }

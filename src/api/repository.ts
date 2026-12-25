@@ -1,3 +1,4 @@
+import { extraById } from '../data/extras'
 import type { Booking, Cinema, Hall, Movie, PaymentMethod, Seat, Showtime } from '../domain/types'
 import { cinemas, halls, movies } from '../data/seed'
 import { buildSeats, demoReserved } from '../domain/seats'
@@ -28,6 +29,7 @@ export interface CreateBookingInput {
   paymentMethod: PaymentMethod
   customerName: string
   phone: string
+  extras?: { id: string; qty: number }[]
 }
 
 export class SeatConflictError extends Error {
@@ -170,12 +172,14 @@ export const mockRepository: CinemaRepository = {
     const chosen = input.seatIds.map((id) => seats.find((s) => s.id === id))
     const bad = input.seatIds.filter((_id, i) => !chosen[i] || chosen[i]!.status !== 'available')
     if (bad.length) throw new SeatConflictError(bad)
+    const extras = (input.extras ?? []).flatMap((x) => { const e = extraById(x.id); return e && x.qty > 0 ? [{ id: e.id, qty: Math.min(10, Math.floor(x.qty)), price: e.price }] : [] })
     const booking: Booking = {
       id: bookingId(),
       userId: userId(),
       showtimeId: showtime.id,
       seats: chosen.map((s) => ({ id: s!.id, type: s!.type, price: s!.price })),
-      total: chosen.reduce((n, s) => n + s!.price, 0),
+      ...(extras.length ? { extras } : {}),
+      total: chosen.reduce((n, s) => n + s!.price, 0) + extras.reduce((n, x) => n + x.price * x.qty, 0),
       status: 'confirmed',
       paymentMethod: input.paymentMethod,
       customerName: input.customerName,
