@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 
 const ease = [0.16, 1, 0.3, 1] as const
@@ -20,7 +21,7 @@ export function BottomSheet({ open, onClose, label, children, footer }: { open: 
       prev?.focus?.()
     }
   }, [open, onClose])
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
         <>
@@ -48,7 +49,8 @@ export function BottomSheet({ open, onClose, label, children, footer }: { open: 
           </motion.div>
         </>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   )
 }
 
@@ -61,7 +63,7 @@ export function Dialog({ open, title, children, actions, onClose }: { open: bool
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div className="dialog-wrap" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
@@ -73,6 +75,7 @@ export function Dialog({ open, title, children, actions, onClose }: { open: bool
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   )
 }

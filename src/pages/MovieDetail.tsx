@@ -10,6 +10,7 @@ import { Reveal } from '../components/Reveal'
 import { ErrorState, Footer, Loader, PageFade } from '../components/Chrome'
 import { IconArrow } from '../components/Icons'
 import { cinemas, halls } from '../data/seed'
+import { useApp } from '../state/app'
 import { formatDate, formatDuration, formatIQD, formatTime, toISODate } from '../lib/format'
 import { seatPrice } from '../domain/pricing'
 import type { Showtime } from '../domain/types'
@@ -23,21 +24,20 @@ export default function MovieDetail() {
   const movieRes = useAsync(() => api.getMovie(id), [id])
   const stRes = useAsync(() => api.listShowtimes({ movieId: id }), [id])
 
-  const [cinemaId, setCinemaId] = useState<string | null>(null)
-  const [date, setDate] = useState<string | null>(null)
+  const cinemaId = useApp((x) => x.cinemaId)
+  const appDate = useApp((x) => x.date)
+  const setAppDate = useApp((x) => x.setDate)
+  const [date, setDateLocal] = useState<string | null>(null)
   const [showtimeId, setShowtimeId] = useState<string | null>(null)
+  const setDate = (d: string) => { setDateLocal(d); setAppDate(d) }
 
   const showtimes: Showtime[] = stRes.status === 'ready' ? stRes.data : []
-  const availableCinemas = useMemo(() => cinemas.filter((c) => showtimes.some((s) => s.cinemaId === c.id)), [showtimes])
   const dates = useMemo(() => [...new Set(showtimes.filter((s) => s.cinemaId === cinemaId).map((s) => s.date))].sort(), [showtimes, cinemaId])
   const times = useMemo(() => showtimes.filter((s) => s.cinemaId === cinemaId && s.date === date).sort((a, b) => a.time.localeCompare(b.time)), [showtimes, cinemaId, date])
 
   useEffect(() => {
-    if (!cinemaId && availableCinemas.length) setCinemaId(availableCinemas[0].id)
-  }, [availableCinemas, cinemaId])
-  useEffect(() => {
-    if (dates.length && (!date || !dates.includes(date))) setDate(dates[0])
-  }, [dates, date])
+    if (dates.length && (!date || !dates.includes(date))) setDateLocal(dates.includes(appDate) ? appDate : dates[0])
+  }, [dates, date, appDate])
   useEffect(() => setShowtimeId(null), [cinemaId, date])
 
   if (movieRes.status === 'loading') return <Loader />
@@ -94,21 +94,15 @@ export default function MovieDetail() {
         ) : stRes.status === 'error' ? (
           <ErrorState onRetry={stRes.reload} />
         ) : (
+          dates.length === 0 ? (
+            <div className="empty" style={{ marginBottom: 60 }}>
+              <p>{t('not_in_cinema', cinemaName(cinemas.find((c) => c.id === cinemaId)!, lang))}</p>
+              <Link className="btn btn--ghost" to="/cinemas">{t('tab_cinemas')}</Link>
+            </div>
+          ) : (
           <div className="booker">
-            <section className="step" aria-labelledby="s1">
-              <div className="step__label"><span className="step__n num">01</span><h2 id="s1">{t('choose_cinema')}</h2></div>
-              <div className="seg seg--scroll" role="radiogroup" aria-labelledby="s1">
-                {availableCinemas.map((c) => (
-                  <button key={c.id} role="radio" aria-checked={cinemaId === c.id} className="opt opt--cinema" onClick={() => setCinemaId(c.id)}>
-                    <strong>{cinemaName(c, lang)}</strong>
-                    <small>{lang === 'ar' ? c.addressAr : c.address}</small>
-                  </button>
-                ))}
-              </div>
-            </section>
-
             <section className="step" aria-labelledby="s2">
-              <div className="step__label"><span className="step__n num">02</span><h2 id="s2">{t('choose_date')}</h2></div>
+              <div className="step__label"><span className="step__n num">01</span><h2 id="s2">{t('choose_date')}</h2></div>
               <div className="seg seg--scroll" role="radiogroup" aria-labelledby="s2">
                 {dates.map((d) => (
                   <button key={d} role="radio" aria-checked={date === d} className="opt" onClick={() => setDate(d)}>
@@ -120,7 +114,7 @@ export default function MovieDetail() {
             </section>
 
             <section className="step" aria-labelledby="s3">
-              <div className="step__label"><span className="step__n num">03</span><h2 id="s3">{t('choose_time')}</h2></div>
+              <div className="step__label"><span className="step__n num">02</span><h2 id="s3">{t('choose_time')}</h2></div>
               {times.length === 0 ? (
                 <div className="empty">{t('no_showtimes')}</div>
               ) : (
@@ -144,7 +138,6 @@ export default function MovieDetail() {
                     <span className="chip">{t(`hall_class_${chosenHall.hallClass}` as 'hall_class_regular')}</span>
                     <span className="chip">{t('standard')} {formatIQD(seatPrice('standard', chosenHall.hallClass), lang)}</span>
                     <span className="chip">{t('premium')} {formatIQD(seatPrice('premium', chosenHall.hallClass), lang)}</span>
-                    <span className="chip">{t('couple')} {formatIQD(seatPrice('couple', chosenHall.hallClass), lang)}</span>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -163,6 +156,7 @@ export default function MovieDetail() {
               </button>
             </div>
           </div>
+          )
         )}
       </div>
       <Footer />

@@ -86,6 +86,13 @@ function bookingId(): string {
 }
 
 // ---- showtimes -------------------------------------------------------------
+/** Each venue shows the two headline titles plus roughly two thirds of the rest, so lineups overlap but differ. */
+const inLineup = (movieId: string, cinemaId: string) => {
+  const nowIds = movies.filter((m) => m.status === 'now_showing').map((m) => m.id)
+  if (cinemaId === cinemas[0].id || nowIds.indexOf(movieId) < 2) return true
+  return hashString(`lineup|${movieId}|${cinemaId}`) % 3 !== 0
+}
+
 function buildShowtimes(): Showtime[] {
   const out: Showtime[] = []
   const today = new Date()
@@ -95,6 +102,7 @@ function buildShowtimes(): Showtime[] {
     const iso = toISODate(date)
     for (const movie of nowMovies) {
       for (const cinema of cinemas) {
+        if (!inLineup(movie.id, cinema.id)) continue
         // Not every movie plays every slot in every cinema.
         TIMES.forEach((time, ti) => {
           const h = hashString(`${movie.id}|${cinema.id}|${iso}|${time}`)

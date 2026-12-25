@@ -6,6 +6,7 @@ import { useAsync } from '../lib/useAsync'
 import { useI18n, type Key } from '../i18n'
 import { useBooking } from '../state/booking'
 import type { PaymentMethod } from '../domain/types'
+import { useProfile } from '../state/profile'
 import { sortSeats } from '../components/Summary'
 import { Art } from '../components/Art'
 import { formatDate, formatIQD, formatTime } from '../lib/format'
@@ -42,8 +43,9 @@ export default function Checkout() {
 function CheckoutForm({ data, showtimeId, seatIds, holdUntil, onDone }: { data: NonNullable<Awaited<ReturnType<typeof api.getSeatMap>>>; showtimeId: string; seatIds: string[]; holdUntil: number | null; onDone: () => void; onRemove: (id: string) => void }) {
   const { t, lang } = useI18n()
   const nav = useNavigate()
-  const [name, setName] = useState('')
-  const [phone, setPhone] = useState('')
+  const prof = useProfile((s) => s.profile)
+  const [name, setName] = useState(prof?.name ?? '')
+  const [phone, setPhone] = useState(prof?.phone ?? '')
   const [method, setMethod] = useState<PaymentMethod>('cash')
   const [errors, setErrors] = useState<{ name?: boolean; phone?: boolean }>({})
   const [busy, setBusy] = useState(false)

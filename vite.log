@@ -15,3 +15,14 @@
 1:36:15 PM [vite] (client) hmr update /src/pages/Browse.tsx
 1:36:15 PM [vite] (client) hmr update /src/styles/global.css
 1:36:41 PM [vite] (client) hmr update /src/styles/global.css
+1:37:17 PM [vite] (client) hmr update /src/components/BottomSheet.tsx
+1:37:46 PM [vite] (client) hmr update /src/pages/Account.tsx
+1:37:46 PM [vite] (client) hmr update /src/i18n/index.tsx
+1:37:47 PM [vite] (client) hmr update /src/pages/Checkout.tsx
+1:37:47 PM [vite] (client) hmr update /src/pages/Ticket.tsx
+1:37:47 PM [vite] (client) hmr update /src/styles/global.css
+1:37:49 PM [vite] (client) hmr update /src/pages/Ticket.tsx
+1:37:56 PM [vite] (client) hmr update /src/pages/Ticket.tsx
+1:38:20 PM [vite] (client) hmr update /src/pages/Browse.tsx, /src/pages/Account.tsx, /src/pages/MovieDetail.tsx, /src/pages/Seats.tsx, /src/pages/Checkout.tsx, /src/pages/MyTickets.tsx, /src/pages/Embed.tsx, /src/pages/Ticket.tsx, /src/components/BookFlow.tsx
+1:38:20 PM [vite] (client) hmr update /src/pages/MovieDetail.tsx
+1:38:20 PM [vite] (client) hmr update /src/i18n/index.tsx

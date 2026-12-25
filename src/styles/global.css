@@ -657,3 +657,26 @@ html:has(.ck) .header { display: none; }
 .bhero__dots button { width: 22px; height: 22px; display: grid; place-items: center; }
 .bhero__dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(241, 241, 239, 0.35); transition: width 0.4s var(--ease-out), background 0.3s; }
 .bhero__dots button[aria-current='true'] i { width: 20px; background: var(--red); }
+
+/* account + loyalty card */
+.acc { max-width: 520px; margin-inline: auto; padding: calc(var(--header-h) + 16px) 18px 40px; display: grid; gap: 16px; }
+.acc h1 { font-size: 22px; font-weight: 600; margin: 0; }
+.acc__lead { color: var(--paper-dim); margin: 0; }
+.acc__form { display: grid; gap: 14px; }
+.lcard { position: relative; border-radius: 20px; padding: 20px; aspect-ratio: 1.62; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; color: #f1f1ef; background: linear-gradient(135deg, #2a2b2e, #151618 70%); border: 1px solid var(--line-strong); box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.9); perspective: 800px; }
+.lcard::after { content: ''; position: absolute; inset-inline-end: -40px; top: -40px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, rgba(225, 18, 26, 0.5), transparent 70%); pointer-events: none; }
+.lcard--gold { background: linear-gradient(135deg, #5b4413, #1b1608 70%); border-color: rgba(214, 170, 60, 0.5); }
+.lcard--platinum { background: linear-gradient(135deg, #3b4350, #14171c 70%); border-color: rgba(190, 210, 235, 0.55); }
+.lcard__top { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 1; }
+.lcard__tier { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; border: 1px solid currentColor; border-radius: 999px; padding: 4px 12px; }
+.lcard__pts { display: flex; align-items: baseline; gap: 8px; position: relative; z-index: 1; }
+.lcard__pts b { font-size: 46px; font-weight: 600; line-height: 1; }
+.lcard__pts span { color: var(--paper-dim); }
+.lcard__bottom { display: flex; justify-content: space-between; align-items: end; gap: 12px; position: relative; z-index: 1; }
+.lcard__name { font-weight: 600; }
+.lcard__id { letter-spacing: 0.14em; font-size: 13px; color: var(--paper-dim); }
+.acc__prog { display: grid; gap: 6px; }
+.acc__bar { height: 6px; border-radius: 3px; background: var(--ink-3); overflow: hidden; }
+.acc__bar i { display: block; height: 100%; background: var(--red); border-radius: 3px; transition: width 0.8s var(--ease-out); }
+.acc__prog small { color: var(--mute); }
+.ticket__pts { justify-self: center; color: #d7a62e; font-weight: 600; font-size: 14px; }

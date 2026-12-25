@@ -11,6 +11,7 @@ import { Art } from '../components/Art'
 import { ErrorState, Loader, PageFade } from '../components/Chrome'
 import { IconCheck, IconShare } from '../components/Icons'
 import { formatDate, formatIQD, formatTime } from '../lib/format'
+import { normPhone, pointsFor, useProfile } from '../state/profile'
 import { makeTicketImage } from '../lib/ticketImage'
 import type { Booking, Showtime } from '../domain/types'
 
@@ -39,6 +40,7 @@ export default function TicketPage() {
 
 export function TicketView({ booking, showtime, fresh }: { booking: Booking; showtime: Showtime; fresh: boolean }) {
   const { t, lang } = useI18n()
+  const prof = useProfile((s) => s.profile)
   const reduce = useReducedMotion()
   const movie = movies.find((m) => m.id === showtime.movieId)!
   const cinema = cinemas.find((c) => c.id === showtime.cinemaId)!
@@ -92,6 +94,7 @@ export function TicketView({ booking, showtime, fresh }: { booking: Booking; sho
       <motion.div className="tkhead" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.7, ease }}>
         <span className="chip" style={{ justifySelf: 'center', color: 'var(--ok)', borderColor: 'rgba(123,184,146,.4)' }}><IconCheck width={16} height={16} /> {t('demo_ticket')}</span>
         <h1 className="display">{t('ticket_title')}</h1>
+        {prof && normPhone(booking.phone) === prof.phone && <span className="ticket__pts">{t('earned_points', pointsFor(booking))}</span>}
       </motion.div>
 
       <motion.article
