@@ -14,7 +14,7 @@ export interface CinemaRepository {
   getMovie(id: string): Promise<Movie | undefined>
   listCinemas(): Promise<Cinema[]>
   getHall(id: string): Promise<Hall | undefined>
-  listShowtimes(q: { movieId: string; cinemaId?: string; date?: string }): Promise<Showtime[]>
+  listShowtimes(q: { movieId?: string; cinemaId?: string; date?: string }): Promise<Showtime[]>
   getShowtime(id: string): Promise<Showtime | undefined>
   getSeatMap(showtimeId: string): Promise<{ showtime: Showtime; hall: Hall; cinema: Cinema; movie: Movie; seats: Seat[] }>
   createBooking(input: CreateBookingInput): Promise<Booking>
@@ -38,7 +38,7 @@ export class SeatConflictError extends Error {
 }
 
 const TIMES = ['12:30', '15:30', '18:30', '21:30']
-const DAYS_AHEAD = 5
+const DAYS_AHEAD = 7
 const LATENCY = 280
 
 const wait = (ms = LATENCY) => new Promise<void>((r) => setTimeout(r, ms))
@@ -137,7 +137,7 @@ export const mockRepository: CinemaRepository = {
   async listShowtimes({ movieId, cinemaId, date }) {
     await wait(160)
     return allShowtimes().filter(
-      (s) => s.movieId === movieId && (!cinemaId || s.cinemaId === cinemaId) && (!date || s.date === date),
+      (s) => (!movieId || s.movieId === movieId) && (!cinemaId || s.cinemaId === cinemaId) && (!date || s.date === date),
     )
   },
   async getShowtime(id) {

@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
-import { Route, Routes, useLocation, Link } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, Link } from 'react-router-dom'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { ErrorBoundary, Header } from './components/Chrome'
-import Home from './pages/Home'
-import Movies from './pages/Movies'
+import { TabBar } from './components/AppChrome'
+import Browse from './pages/Browse'
+import Cinemas from './pages/Cinemas'
 import MovieDetail from './pages/MovieDetail'
 import Seats from './pages/Seats'
 import Checkout from './pages/Checkout'
@@ -50,8 +51,9 @@ export default function App() {
           <ErrorBoundary fallback={<AppError />} key={loc.pathname}>
           <AnimatePresence mode="wait" initial={false}>
             <Routes location={loc} key={loc.pathname}>
-              <Route path="/" element={<Home />} />
-              <Route path="/movies" element={<Movies />} />
+              <Route path="/" element={<Browse />} />
+              <Route path="/movies" element={<Navigate to="/" replace />} />
+              <Route path="/cinemas" element={<Cinemas />} />
               <Route path="/movie/:id" element={<MovieDetail />} />
               <Route path="/showtime/:id/seats" element={<Seats />} />
               <Route path="/checkout" element={<Checkout />} />
@@ -63,6 +65,7 @@ export default function App() {
           </AnimatePresence>
           </ErrorBoundary>
         </main>
+        {!loc.pathname.startsWith('/embed') && <TabBar />}
       </div>
     </MotionConfig>
   )

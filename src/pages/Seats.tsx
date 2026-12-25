@@ -12,7 +12,7 @@ import { formatDate, formatIQD, formatTime } from '../lib/format'
 import { Legend, SeatMap2D, useSeatKind } from '../components/SeatMap2D'
 import { SummaryBody, TotalRow, sortSeats } from '../components/Summary'
 import { ErrorBoundary, ErrorState, Loader } from '../components/Chrome'
-import { IconArrow, IconBulb, IconChevron, IconCube, IconEye, IconGrid, IconReset } from '../components/Icons'
+import { IconMinus, IconPlus, IconArrow, IconBulb, IconChevron, IconCube, IconEye, IconGrid, IconReset } from '../components/Icons'
 import type { CameraCmd } from '../three/HallCanvas'
 
 const HallCanvas = lazy(() => import('../three/HallCanvas'))
@@ -64,11 +64,26 @@ export function SeatsView({ data, embed }: { data: SeatMapData; embed?: EmbedHoo
   const activeTimer = useRef<number | null>(null)
   const toastTimer = useRef<number | null>(null)
   const [hintShown, setHintShown] = useState(true)
+  const [count, setCount] = useState(embed?.maxSeats ? 1 : 1)
+  const HOLD = 5 * 60
+  const [left, setLeft] = useState(HOLD)
 
   const byId = useMemo(() => new Map(seats.map((s) => [s.id, s])), [seats])
   const selected = useMemo(() => new Set(seatIds.filter((i) => byId.get(i)?.status === 'available')), [seatIds, byId])
   const chosen = useMemo(() => sortSeats([...selected].map((i) => byId.get(i)!)), [selected, byId])
   const total = chosen.reduce((n, s) => n + s.price, 0)
+
+  useEffect(() => {
+    if (embed) return
+    const iv = window.setInterval(() => setLeft((v) => v - 1), 1000)
+    return () => window.clearInterval(iv)
+  }, [embed])
+  useEffect(() => {
+    if (left <= 0 && !embed) {
+      begin(showtime.id)
+      nav('/', { replace: true })
+    }
+  }, [left, embed, begin, showtime.id, nav])
 
   useEffect(() => {
     const tm = window.setTimeout(() => setHintShown(false), 6500)
@@ -97,12 +112,27 @@ export function SeatsView({ data, embed }: { data: SeatMapData; embed?: EmbedHoo
         setLive(`${seat.id} — ${t(seat.status)}`)
         return
       }
+      if (!embed && !selected.has(seatId) && count > 1 && selected.size === 0) {
+        // pick a run of `count` adjacent seats that contains the tapped one
+        const row = seats.filter((x) => x.row === seat.row).sort((a, b) => a.col - b.col)
+        const idx = row.findIndex((x) => x.id === seatId)
+        const ok = (a: number) => a >= 0 && a + count <= row.length && row.slice(a, a + count).every((x, k, arr) => x.status === 'available' && (k === 0 || x.col === arr[k - 1].col + arr[k - 1].span))
+        const start = [idx, idx - 1, idx - 2, idx - 3, idx - 4, idx - 5, idx - 6].filter((a) => a <= idx && a + count > idx).find(ok)
+        if (start === undefined) {
+          showToast(t('not_enough_adjacent'))
+          return
+        }
+        row.slice(start, start + count).forEach((x) => toggle(x.id))
+        setLive(`${row.slice(start, start + count).map((x) => x.id).join(', ')} — ${t('selected')}`)
+        return
+      }
+      if (!embed && !selected.has(seatId) && selected.size >= count && count < MAX_SEATS) setCount(selected.size + 1)
       const r = embed?.maxSeats && !selected.has(seatId) && selected.size >= embed.maxSeats ? 'limit' : toggle(seatId)
       if (r === 'limit') showToast(t('max_seats', embed?.maxSeats ?? MAX_SEATS))
       else setLive(`${seat.id} — ${r === 'added' ? t('selected') : t('available')}`)
       if (r === 'removed' && seatView) setSeatView(seatView)
     },
-    [byId, toggle, flashActive, showToast, t, seatView, embed, selected],
+    [byId, toggle, flashActive, showToast, t, seatView, embed, selected, count, seats],
   )
 
   const onHover = useCallback((id: string | null) => {
@@ -130,6 +160,13 @@ export function SeatsView({ data, embed }: { data: SeatMapData; embed?: EmbedHoo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chosen])
 
+  const changeCount = (n: number) => {
+    const c = Math.max(1, Math.min(MAX_SEATS, n))
+    setCount(c)
+    chosen.slice(c).forEach((x) => remove(x.id))
+  }
+  const mm = `${Math.floor(Math.max(left, 0) / 60)}:${String(Math.max(left, 0) % 60).padStart(2, '0')}`
+
   const cont = () => {
     if (!chosen.length) return
     if (embed) return embed.onContinue(chosen)
@@ -156,6 +193,17 @@ export function SeatsView({ data, embed }: { data: SeatMapData; embed?: EmbedHoo
           </div>
         </div>
       </div>
+
+      {!embed && (
+        <div className="seatsctl">
+          <span className="seatsctl__label">{t('choose_your_seats')} <span className={`holdtime ${left < 60 ? 'is-low' : ''}`} role="timer" aria-label={t('time_left')}>{mm}</span></span>
+          <div className="stepper" role="group" aria-label={t('seats_no')}>
+            <button onClick={() => changeCount(count - 1)} disabled={count <= 1} aria-label="−"><IconMinus width={18} height={18} /></button>
+            <output aria-live="polite" className="num">{count}</output>
+            <button onClick={() => changeCount(count + 1)} disabled={count >= MAX_SEATS} aria-label="+"><IconPlus width={18} height={18} /></button>
+          </div>
+        </div>
+      )}
 
       <div className="seats__body">
         <div className="stage">

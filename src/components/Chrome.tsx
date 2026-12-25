@@ -2,11 +2,13 @@ import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from '
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useI18n } from '../i18n'
+import { LocationButton, LocationSheet } from './AppChrome'
 
 export function Header() {
   const { t, lang, setLang } = useI18n()
   const loc = useLocation()
   const [solid, setSolid] = useState(false)
+  const [locOpen, setLocOpen] = useState(false)
   const forceSolid = loc.pathname.startsWith('/showtime') || loc.pathname.startsWith('/tickets') || loc.pathname.startsWith('/movies')
   useEffect(() => {
     const on = () => setSolid(window.scrollY > 24)
@@ -20,15 +22,17 @@ export function Header() {
         <Link to="/" className="brand" aria-label={t('brand')}>
           <img className="brand__logo" src={`${import.meta.env.BASE_URL}brand/logo.png`} alt={t('brand')} width={90} height={52} />
         </Link>
+        <LocationButton onClick={() => setLocOpen(true)} />
         <nav className="nav" aria-label="Primary">
-          <NavLink to="/" end className="nav__home">{t('nav_home')}</NavLink>
-          <NavLink to="/movies">{t('nav_movies')}</NavLink>
-          <NavLink to="/tickets">{t('nav_tickets')}</NavLink>
+          <NavLink to="/" end className="nav__link">{t('nav_movies')}</NavLink>
+          <NavLink to="/cinemas" className="nav__link">{t('tab_cinemas')}</NavLink>
+          <NavLink to="/tickets" className="nav__link">{t('nav_tickets')}</NavLink>
           <button className="lang" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} lang={lang === 'ar' ? 'en' : 'ar'}>
             {t('lang_switch')}
           </button>
         </nav>
       </div>
+      <LocationSheet open={locOpen} onClose={() => setLocOpen(false)} />
     </header>
   )
 }
