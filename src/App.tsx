@@ -7,6 +7,7 @@ import { ReminderWatcher } from './components/Notifications'
 import Browse from './pages/Browse'
 import Cinemas from './pages/Cinemas'
 import CinemaDetail from './pages/CinemaDetail'
+import Settings from './pages/Settings'
 import Extras from './pages/Extras'
 import Account from './pages/Account'
 import MovieDetail from './pages/MovieDetail'
@@ -68,6 +69,7 @@ export default function App() {
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/ticket/:id" element={<TicketPage />} />
               <Route path="/tickets" element={<MyTickets />} />
+              <Route path="/settings" element={<Settings />} />
               <Route path="/favorites" element={<Favorites />} />
               <Route path="/embed/seats" element={<EmbedSeats />} />
               <Route path="*" element={<NotFound />} />

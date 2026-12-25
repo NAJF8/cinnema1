@@ -14,6 +14,7 @@ function load(): string[] {
 interface State {
   ids: string[]
   toggle: (id: string) => void
+  clear: () => void
 }
 
 /** Watchlist stored in this browser only. Swap for the account API once auth exists. */
@@ -27,5 +28,13 @@ export const useFavorites = create<State>((set, get) => ({
       /* storage full or blocked: keep in memory */
     }
     set({ ids })
+  },
+  clear: () => {
+    try {
+      localStorage.setItem(KEY, '[]')
+    } catch {
+      /* ignore */
+    }
+    set({ ids: [] })
   },
 }))

@@ -14,6 +14,7 @@ All data, payments and bookings are **fictional demo data** (no payment integrat
 - **Catalogue**: 35 demo titles (28 now showing, 7 coming soon); titles without a licensed poster in `src/assets/posters` use generated key-art. The home carousel shows the 6 newest releases; recent releases get a "New" badge.
 - **Cinemas**: searchable list with today's film count and next show; each cinema has a detail page (address, map directions, halls, full showtimes by date and hall class, "make it my cinema").
 - **Checkout**: order summary (per-seat lines, food, voucher discount, total, points to earn), remove seats in place, collapsible food add-ons, payment methods with descriptions and a demo note.
+- **Watchlist & settings**: watchlist sorted/grouped with showtimes button, share and clear; `/settings` for language, my cinema, default reminder, browser alerts, data export and wipe.
 - **Search**: header search button opens an overlay (does not move the page): live Arabic-spelling-tolerant search over title, tagline and genre, genre chips, results link to the movie page.
 - **Ticket**: QR code, share as PNG (Web Share, or download as fallback), My tickets list.
 - **Loyalty** (Account tab): local demo profile and card, 1 point per 1,000 IQD, computed from local bookings.

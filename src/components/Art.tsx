@@ -14,8 +14,25 @@ export const posterFor = (id: string) => Object.entries(POSTERS).find(([k]) => k
 export function Art({ movie, variant, className }: Props) {
   const src = posterFor(movie.id)
   const [bad, setBad] = useState(false)
+  // Non-portrait artwork (landscape banners, squares) is shown whole over a blurred copy,
+  // so titles printed on it are not cropped by the 2:3 poster frame.
+  const [wide, setWide] = useState(false)
   if (src && !bad && variant === 'poster') {
-    return <img className={className} src={src} alt={movie.title} loading="lazy" decoding="async" onError={() => setBad(true)} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+    const fill = { width: '100%', height: '100%', display: 'block' } as const
+    return (
+      <span className={className} style={{ ...fill, position: 'relative', overflow: 'hidden', background: '#0b0b0d' }}>
+        {wide && <img src={src} alt="" aria-hidden="true" style={{ ...fill, position: 'absolute', inset: 0, objectFit: 'cover', filter: 'blur(18px) brightness(0.55)', transform: 'scale(1.2)' }} />}
+        <img
+          src={src}
+          alt={movie.title}
+          loading="lazy"
+          decoding="async"
+          onLoad={(e) => setWide(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight > 0.8)}
+          onError={() => setBad(true)}
+          style={{ ...fill, position: 'relative', objectFit: wide ? 'contain' : 'cover' }}
+        />
+      </span>
+    )
   }
   return <ArtSvg movie={movie} variant={variant} className={className} />
 }

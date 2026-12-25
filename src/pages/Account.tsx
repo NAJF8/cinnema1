@@ -182,6 +182,7 @@ export default function Account() {
 
         <ul className="xlist">
           <li className="xrow"><span><b>{t('fav_title')}</b></span><Link to="/favorites" className="chip num">{t('fav_open')}</Link></li>
+          <li className="xrow"><span><b>{t('settings_title')}</b></span><Link to="/settings" className="chip num">{t('fav_open')}</Link></li>
           <li className="xrow">
             <span><b>{t('language')}</b></span>
             <div className="seg" role="radiogroup" aria-label={t('language')}>
