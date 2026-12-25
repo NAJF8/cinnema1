@@ -28,7 +28,8 @@ export function LocationSheet({ open, onClose }: { open: boolean; onClose: () =>
 
 export function LocationButton({ onClick }: { onClick: () => void }) {
   const { lang, t } = useI18n()
-  const c = cinemas.find((x) => x.id === useApp((s) => s.cinemaId)) ?? cinemas[0]
+  const cinemaId = useApp((s) => s.cinemaId)
+  const c = cinemas.find((x) => x.id === cinemaId) ?? cinemas[0]
   return (
     <button className="locbtn" onClick={onClick} aria-haspopup="dialog" aria-label={`${t('select_location')}: ${lang === 'ar' ? c.nameAr : c.name}`}>
       <IconPin width={16} height={16} />

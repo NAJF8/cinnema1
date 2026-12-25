@@ -30,3 +30,49 @@
 1:38:57 PM [vite] (client) hmr update /src/styles/global.css
 1:38:57 PM [vite] (client) hmr update /src/pages/Ticket.tsx
 1:39:04 PM [vite] (client) hmr update /src/styles/global.css
+1:40:08 PM [vite] (client) [console.error] React has detected a change in the order of Hooks called by LocationButton. This will lead to bugs and errors if not fixed. For more information, read the Rules of Hooks: https://react.dev/link/rules-of-hooks
+
+   Previous render            Next render
+   ------------------------------------------------------
+1. useContext                 useContext
+2. useCallback                useCallback
+3. useSyncExternalStore       useSyncExternalStore
+4. useDebugValue              useDebugValue
+5. undefined                  useCallback
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+1:40:08 PM [vite] (client) [Unhandled error] Error: Rendered more hooks than during the previous render.
+ > updateWorkInProgressHook node_modules/react-dom/cjs/react-dom-client.development.js:8224:16
+ > updateCallback node_modules/react-dom/cjs/react-dom-client.development.js:9150:17
+ > Object.useCallback node_modules/react-dom/cjs/react-dom-client.development.js:29121:15
+ > exports.useCallback node_modules/react/cjs/react.development.js:1250:33
+ > useStore node_modules/zustand/esm/react.mjs:8:10
+ > useBoundStore node_modules/zustand/esm/react.mjs:16:38
+ > src/components/AppChrome.tsx:31:41
+    29 |  export function LocationButton({ onClick }: { onClick: () => void }) {
+    30 |    const { lang, t } = useI18n()
+    31 |    const c = cinemas.find((x) => x.id === useApp((s) => s.cinemaId)) ?? cinemas[0]
+       |                                           ^
+    32 |    return (
+    33 |      <button className="locbtn" onClick={onClick} aria-haspopup="dialog" aria-label={`${t('select_location')}: ${lang ...
+ > LocationButton src/components/AppChrome.tsx:31:20
+ > Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:28571:19
+
+1:40:08 PM [vite] (client) [console.warn] An error occurred in the <LocationButton> component.
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries.
+
+1:40:14 PM [vite] (client) hmr update /src/components/AppChrome.tsx
+1:40:38 PM [vite] (client) hmr update /src/components/Art.tsx
+1:40:38 PM [vite] (client) hmr update /src/three/HallCanvas.tsx
+1:40:38 PM [vite] (client) hmr update /src/three/HallCanvas.tsx
+1:40:38 PM [vite] (client) hmr update /src/three/HallCanvas.tsx
+1:40:38 PM [vite] (client) hmr update /src/pages/Seats.tsx
+1:40:38 PM [vite] (client) hmr update /src/styles/global.css
+1:40:48 PM [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+1:41:02 PM [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+1:41:09 PM [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+1:41:21 PM [vite] (client) hmr update /src/three/HallCanvas.tsx
+1:41:23 PM [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+1:41:29 PM [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.

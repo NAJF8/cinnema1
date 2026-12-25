@@ -87,7 +87,7 @@ export function blobTexture() {
 }
 
 /** Projected "film still": layered dunes, low sun and letterbox bars, tinted by the movie's key colours. */
-export function screenTexture(hue: number, accentHue: number, label: string) {
+export function screenTexture(hue: number, accentHue: number, label: string, posterUrl?: string, onLoad?: () => void) {
   const W = 1024
   const H = 440
   const { c, g } = canvas(W, H)
@@ -125,7 +125,32 @@ export function screenTexture(hue: number, accentHue: number, label: string) {
   g.textBaseline = 'middle'
   ;(g as unknown as { letterSpacing: string }).letterSpacing = '12px'
   g.fillText(label, W / 2, H - 26)
-  return tex(c)
+  const t = tex(c)
+  if (posterUrl) {
+    const img = new Image()
+    img.onload = () => {
+      // blurred poster fills the screen, the sharp poster sits in the middle
+      g.save()
+      g.filter = 'blur(18px) brightness(0.8)'
+      const s = Math.max(W / img.width, H / img.height) * 1.15
+      g.drawImage(img, (W - img.width * s) / 2, (H - img.height * s) / 2, img.width * s, img.height * s)
+      g.restore()
+      const ph = H - 70
+      const pw = (img.width / img.height) * ph
+      g.drawImage(img, (W - pw) / 2, 22, pw, ph)
+      g.fillStyle = '#000'
+      g.fillRect(0, H - 40, W, 40)
+      g.fillStyle = 'rgba(255,255,255,0.5)'
+      g.font = '600 20px IBM Plex Sans, IBM Plex Sans Arabic, sans-serif'
+      g.textAlign = 'center'
+      g.textBaseline = 'middle'
+      g.fillText(label, W / 2, H - 20)
+      t.needsUpdate = true
+      onLoad?.()
+    }
+    img.src = posterUrl
+  }
+  return t
 }
 
 export function exitSign(label: string) {

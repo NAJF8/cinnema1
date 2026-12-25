@@ -9,6 +9,7 @@ import { MAX_SEATS } from '../domain/pricing'
 import type { Seat } from '../domain/types'
 import { detectCapability } from '../lib/quality'
 import { formatDate, formatIQD, formatTime } from '../lib/format'
+import { Art } from '../components/Art'
 import { Legend, SeatMap2D, useSeatKind } from '../components/SeatMap2D'
 import { SummaryBody, TotalRow, sortSeats } from '../components/Summary'
 import { ErrorBoundary, ErrorState, Loader } from '../components/Chrome'
@@ -182,6 +183,7 @@ export function SeatsView({ data, embed }: { data: SeatMapData; embed?: EmbedHoo
       <div className="seats__top">
         <div className="seats__bar">
           {!embed && <button className="backbtn" onClick={() => nav(-1)} aria-label={t('go_back')}><IconArrow className="backbtn__ico" /></button>}
+          <span className="seats__thumb" aria-hidden><Art movie={movie} variant="poster" /></span>
           <div className="seats__ctx">
             <strong>{ctxTitle}</strong>
             <span className="num">

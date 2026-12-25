@@ -30,7 +30,7 @@ export interface Room {
 
 const WALL_H = 9.4
 
-export function buildRoom(layout: HallLayout, movie: Movie, labels: RoomLabels, quality: 'high' | 'low', hallClass: HallClass = 'regular'): Room {
+export function buildRoom(layout: HallLayout, movie: Movie, labels: RoomLabels, quality: 'high' | 'low', hallClass: HallClass = 'regular', posterUrl?: string, onTexture?: () => void): Room {
   const theme = THEME[hallClass]
   const group = new THREE.Group()
   const disposables: { dispose(): void }[] = []
@@ -163,7 +163,7 @@ export function buildRoom(layout: HallLayout, movie: Movie, labels: RoomLabels, 
   const R = 30
   const L = sw / R
   const cyl = track(new THREE.CylinderGeometry(R, R, sh, 48, 1, true, Math.PI - L / 2, L))
-  const sTex = track(screenTexture(movie.art.hue, movie.art.accentHue, labels.screen))
+  const sTex = track(screenTexture(movie.art.hue, movie.art.accentHue, labels.screen, posterUrl, onTexture))
   sTex.wrapS = THREE.RepeatWrapping
   sTex.repeat.x = -1
   sTex.offset.x = 1

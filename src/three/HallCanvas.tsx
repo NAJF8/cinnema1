@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { HallClass, Movie, Seat } from '../domain/types'
 import { computeLayout, type HallLayout } from './layout'
+import { posterFor } from '../components/Art'
 import { buildRoom, type RoomLabels } from './room'
 import { SeatsLayer } from './seatsLayer'
 
@@ -57,7 +58,7 @@ function Scene({ seats, movie, selected, activeId, quality, houseLights, hallCla
   const cam = camera as THREE.PerspectiveCamera
   const layout = useMemo<HallLayout>(() => computeLayout(seats), [seats])
   const layer = useMemo(() => new SeatsLayer(layout, quality), [layout, quality])
-  const room = useMemo(() => buildRoom(layout, movie, labels, quality, hallClass), [layout, movie, labels, quality, hallClass])
+  const room = useMemo(() => buildRoom(layout, movie, labels, quality, hallClass, posterFor(movie.id), () => invalidate()), [layout, movie, labels, quality, hallClass, invalidate])
   useEffect(() => () => layer.dispose(), [layer])
   useEffect(() => () => room.dispose(), [room])
 
@@ -94,8 +95,8 @@ function Scene({ seats, movie, selected, activeId, quality, houseLights, hallCla
     const zMin = Math.min(...zs) - 0.8
     const zMax = Math.max(...zs) + 0.8
     const halfW = (layout.width - 3.2) / 2 + (portrait ? 0.15 : 0.5)
-    const target = new THREE.Vector3(0, layout.maxY * 0.55, (zMin + zMax) / 2 - 1.2)
-    const halfD = ((zMax - zMin) / 2) * Math.sin(phi) + layout.maxY * 0.5 * Math.cos(phi) + 0.9
+    const target = new THREE.Vector3(0, layout.maxY * 0.8, (zMin + zMax) / 2 - 2.6)
+    const halfD = ((zMax - zMin) / 2) * Math.sin(phi) + layout.maxY * 0.5 * Math.cos(phi) + 2.2
     const nearOffset = (zMax - target.z) * Math.cos(phi)
     const d = Math.max(halfW / Math.tan(hf / 2) + nearOffset, halfD / Math.tan(vf / 2)) * (portrait ? 0.97 : 1.05)
     const dFinal = Math.max(d, portrait ? 12 : 16)

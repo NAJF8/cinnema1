@@ -9,7 +9,7 @@ import type { Movie } from '../domain/types'
 type Props = { movie: Movie; variant: 'poster' | 'backdrop'; className?: string }
 
 const POSTERS = import.meta.glob('../assets/posters/*.{jpg,jpeg,png,webp}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
-const posterFor = (id: string) => Object.entries(POSTERS).find(([k]) => k.split('/').pop()!.replace(/\.[^.]+$/, '') === id)?.[1]
+export const posterFor = (id: string) => Object.entries(POSTERS).find(([k]) => k.split('/').pop()!.replace(/\.[^.]+$/, '') === id)?.[1]
 
 export function Art({ movie, variant, className }: Props) {
   const src = posterFor(movie.id)
