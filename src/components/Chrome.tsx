@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { useI18n } from '../i18n'
 import { LocationButton, LocationSheet } from './AppChrome'
 import { BellButton } from './Notifications'
+import { SearchButton } from './SearchOverlay'
 
 export function Header() {
   const { t, lang, setLang } = useI18n()
@@ -31,6 +32,7 @@ export function Header() {
           <NavLink to="/account" className="nav__link">{t('tab_account')}</NavLink>
           <NavLink to="/favorites" className="nav__link">{t('fav_nav')}</NavLink>
           <NavLink to="/tickets" className="nav__link">{t('nav_tickets')}</NavLink>
+          <SearchButton />
           <BellButton />
           <button className="lang" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} lang={lang === 'ar' ? 'en' : 'ar'}>
             {t('lang_switch')}
