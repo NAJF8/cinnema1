@@ -1,0 +1,103 @@
+import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import { useI18n } from '../i18n'
+import { BrandMark } from './Icons'
+
+export function Header() {
+  const { t, lang, setLang } = useI18n()
+  const loc = useLocation()
+  const [solid, setSolid] = useState(false)
+  const forceSolid = loc.pathname.startsWith('/showtime') || loc.pathname.startsWith('/tickets') || loc.pathname.startsWith('/movies')
+  useEffect(() => {
+    const on = () => setSolid(window.scrollY > 24)
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [])
+  return (
+    <header className={`header ${solid || forceSolid ? 'is-solid' : ''}`}>
+      <div className="container header__in">
+        <Link to="/" className="brand" aria-label={t('brand')}>
+          <BrandMark className="brand__mark" />
+          <span>{t('brand')}</span>
+          <small>{lang === 'ar' ? 'Cinema Iraq' : 'سينما العراق'}</small>
+        </Link>
+        <nav className="nav" aria-label="Primary">
+          <NavLink to="/" end className="nav__home">{t('nav_home')}</NavLink>
+          <NavLink to="/movies">{t('nav_movies')}</NavLink>
+          <NavLink to="/tickets">{t('nav_tickets')}</NavLink>
+          <button className="lang" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} lang={lang === 'ar' ? 'en' : 'ar'}>
+            {t('lang_switch')}
+          </button>
+        </nav>
+      </div>
+    </header>
+  )
+}
+
+export function Footer() {
+  const { t } = useI18n()
+  return (
+    <footer className="footer">
+      <div className="container">
+        <span>© 2026 Cinema Iraq</span>
+        <span>{t('footer_demo')}</span>
+      </div>
+    </footer>
+  )
+}
+
+export function Loader({ label }: { label?: string }) {
+  const { t } = useI18n()
+  return (
+    <div className="state" role="status" aria-live="polite">
+      <div className="loader">
+        <div className="loader__bar" />
+        <span>{label ?? t('loading')}</span>
+      </div>
+    </div>
+  )
+}
+
+export function ErrorState({ onRetry, message }: { onRetry?: () => void; message?: string }) {
+  const { t } = useI18n()
+  return (
+    <div className="state" role="alert">
+      <h2 className="display">{t('error_generic')}</h2>
+      {message && <p>{message}</p>}
+      {onRetry && (
+        <button className="btn btn--ghost" onClick={onRetry}>
+          {t('retry')}
+        </button>
+      )}
+    </div>
+  )
+}
+
+export function PageFade({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } }}
+      exit={{ opacity: 0, transition: { duration: 0.18 } }}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+export class ErrorBoundary extends Component<{ children: ReactNode; fallback: ReactNode; onError?: (e: Error) => void }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('[ErrorBoundary]', error, info.componentStack)
+    this.props.onError?.(error)
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children
+  }
+}

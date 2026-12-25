@@ -1,0 +1,66 @@
+import { useEffect } from 'react'
+import { Route, Routes, useLocation, Link } from 'react-router-dom'
+import { AnimatePresence, MotionConfig } from 'framer-motion'
+import { ErrorBoundary, Header } from './components/Chrome'
+import Home from './pages/Home'
+import Movies from './pages/Movies'
+import MovieDetail from './pages/MovieDetail'
+import Seats from './pages/Seats'
+import Checkout from './pages/Checkout'
+import TicketPage from './pages/Ticket'
+import MyTickets from './pages/MyTickets'
+import { useI18n } from './i18n'
+
+function NotFound() {
+  const { t } = useI18n()
+  return (
+    <div className="state">
+      <h2 className="display">{t('not_found')}</h2>
+      <p>{t('not_found_d')}</p>
+      <Link className="btn btn--ghost" to="/">{t('home')}</Link>
+    </div>
+  )
+}
+
+function AppError() {
+  const { t } = useI18n()
+  return (
+    <div className="state" role="alert">
+      <h2 className="display">{t('error_generic')}</h2>
+      <a className="btn btn--ghost" href="/">{t('home')}</a>
+    </div>
+  )
+}
+
+export default function App() {
+  const loc = useLocation()
+  const { t } = useI18n()
+  useEffect(() => {
+    if (!loc.pathname.includes('/seats')) window.scrollTo(0, 0)
+  }, [loc.pathname])
+  return (
+    <MotionConfig reducedMotion="user">
+      <a href="#main" className="skip">{t('skip')}</a>
+      <div className="grain" aria-hidden />
+      <div className="shell">
+        <Header />
+        <main id="main">
+          <ErrorBoundary fallback={<AppError />} key={loc.pathname}>
+          <AnimatePresence mode="wait" initial={false}>
+            <Routes location={loc} key={loc.pathname}>
+              <Route path="/" element={<Home />} />
+              <Route path="/movies" element={<Movies />} />
+              <Route path="/movie/:id" element={<MovieDetail />} />
+              <Route path="/showtime/:id/seats" element={<Seats />} />
+              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/ticket/:id" element={<TicketPage />} />
+              <Route path="/tickets" element={<MyTickets />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </AnimatePresence>
+          </ErrorBoundary>
+        </main>
+      </div>
+    </MotionConfig>
+  )
+}

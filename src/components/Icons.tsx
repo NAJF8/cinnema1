@@ -1,0 +1,30 @@
+import type { SVGProps } from 'react'
+
+const base = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: false } as const
+type P = SVGProps<SVGSVGElement>
+
+export const IconArrow = (p: P) => (<svg {...base} {...p}><path d="M5 12h14M13 6l6 6-6 6" /></svg>)
+export const IconCheck = (p: P) => (<svg {...base} {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>)
+export const IconX = (p: P) => (<svg {...base} {...p}><path d="M6 6l12 12M18 6 6 18" /></svg>)
+export const IconChevron = (p: P) => (<svg {...base} {...p}><path d="m6 15 6-6 6 6" /></svg>)
+export const IconCube = (p: P) => (<svg {...base} {...p}><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12v9M12 12 4 7.5" /></svg>)
+export const IconGrid = (p: P) => (<svg {...base} {...p}><rect x="4" y="4" width="6" height="6" rx="1.2" /><rect x="14" y="4" width="6" height="6" rx="1.2" /><rect x="4" y="14" width="6" height="6" rx="1.2" /><rect x="14" y="14" width="6" height="6" rx="1.2" /></svg>)
+export const IconReset = (p: P) => (<svg {...base} {...p}><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5" /></svg>)
+export const IconEye = (p: P) => (<svg {...base} {...p}><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" /><circle cx="12" cy="12" r="2.8" /></svg>)
+export const IconTicket = (p: P) => (<svg {...base} {...p}><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3v3Zm12-3v12" strokeDasharray="0 0" /></svg>)
+export const IconInfo = (p: P) => (<svg {...base} {...p}><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>)
+export const IconCash = (p: P) => (<svg {...base} {...p}><rect x="3" y="6.5" width="18" height="11" rx="2" /><circle cx="12" cy="12" r="2.4" /></svg>)
+export const IconCard = (p: P) => (<svg {...base} {...p}><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h3" /></svg>)
+export const IconWallet = (p: P) => (<svg {...base} {...p}><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3M4 7.5V17a2 2 0 0 0 2 2h13V8H6.5A2.5 2.5 0 0 1 4 7.5Z" /><circle cx="16" cy="13.5" r="1" fill="currentColor" /></svg>)
+export const IconPlay = (p: P) => (<svg {...base} {...p}><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor" /></svg>)
+export const IconUsers = (p: P) => (<svg {...base} {...p}><circle cx="9" cy="9" r="3" /><circle cx="17" cy="10" r="2.4" /><path d="M3 19c.5-3 3-5 6-5s5.5 2 6 5M16 14.5c2.5 0 4.4 1.6 5 4" /></svg>)
+
+export function BrandMark(p: P) {
+  return (
+    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden focusable="false" {...p}>
+      <path d="M7 21V13a9 9 0 0 1 18 0v8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M11 21v-7a5 5 0 0 1 10 0v7" fill="none" stroke="currentColor" strokeOpacity=".5" strokeWidth="2" strokeLinecap="round" />
+      <rect x="9" y="23.5" width="14" height="3" rx="1.5" fill="#e5423f" />
+    </svg>
+  )
+}

@@ -1,0 +1,107 @@
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useParams } from 'react-router-dom'
+import { motion, useReducedMotion } from 'framer-motion'
+import QRCode from 'qrcode'
+import { api } from '../api/repository'
+import { movies, cinemas, halls } from '../data/seed'
+import { useAsync } from '../lib/useAsync'
+import { useI18n } from '../i18n'
+import { Art } from '../components/Art'
+import { ErrorState, Loader, PageFade } from '../components/Chrome'
+import { IconCheck } from '../components/Icons'
+import { formatDate, formatIQD, formatTime } from '../lib/format'
+import type { Booking, Showtime } from '../domain/types'
+
+const ease = [0.16, 1, 0.3, 1] as const
+
+export default function TicketPage() {
+  const { id = '' } = useParams()
+  const { state } = useLocation() as { state: { fresh?: boolean } | null }
+  const { t } = useI18n()
+  const res = useAsync(async () => {
+    const booking = await api.getBooking(id)
+    if (!booking) return null
+    const showtime = await api.getShowtime(booking.showtimeId)
+    return showtime ? { booking, showtime } : null
+  }, [id])
+  if (res.status === 'loading') return <Loader />
+  if (res.status === 'error') return <ErrorState onRetry={res.reload} />
+  if (!res.data)
+    return (
+      <PageFade>
+        <div className="state"><h2 className="display">{t('not_found')}</h2><Link className="btn btn--ghost" to="/">{t('home')}</Link></div>
+      </PageFade>
+    )
+  return <TicketView booking={res.data.booking} showtime={res.data.showtime} fresh={!!state?.fresh} />
+}
+
+export function TicketView({ booking, showtime, fresh }: { booking: Booking; showtime: Showtime; fresh: boolean }) {
+  const { t, lang } = useI18n()
+  const reduce = useReducedMotion()
+  const movie = movies.find((m) => m.id === showtime.movieId)!
+  const cinema = cinemas.find((c) => c.id === showtime.cinemaId)!
+  const hall = halls.find((h) => h.id === showtime.hallId)!
+  const [qr, setQr] = useState<string | null>(null)
+  useEffect(() => {
+    // Demo payload only: not a real validated ticket.
+    QRCode.toDataURL(`CINEMA-IRAQ-DEMO|${booking.id}|${showtime.id}|${booking.seats.map((s) => s.id).join(',')}`, { margin: 0, width: 320, errorCorrectionLevel: 'M', color: { dark: '#0a0909', light: '#ffffff' } }).then(setQr)
+  }, [booking, showtime])
+
+  const item = (i: number) => ({
+    initial: reduce ? false : { opacity: 0, y: 10 },
+    animate: { opacity: 1, y: 0 },
+    transition: { delay: (fresh ? 1.0 : 0.35) + i * 0.07, duration: 0.6, ease },
+  })
+
+  return (
+    <PageFade className="ticketpage">
+      <div className="ticketpage__bg" aria-hidden><Art movie={movie} variant="backdrop" /></div>
+      <motion.div className="tkhead" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.7, ease }}>
+        <span className="chip" style={{ justifySelf: 'center', color: 'var(--ok)', borderColor: 'rgba(123,184,146,.4)' }}><IconCheck width={16} height={16} /> {t('demo_ticket')}</span>
+        <h1 className="display">{t('ticket_title')}</h1>
+      </motion.div>
+
+      <motion.article
+        className="ticket"
+        aria-label={`${t('ticket_title')} ${booking.id}`}
+        initial={reduce ? false : { y: '70vh', opacity: 0, rotateX: 12 }}
+        animate={{ y: 0, opacity: 1, rotateX: 0 }}
+        transition={{ duration: fresh ? 1.25 : 0.7, delay: fresh ? 0.25 : 0, ease }}
+        style={{ transformPerspective: 1200 }}
+      >
+        <div className="ticket__top">
+          <div className="ticket__brand"><span style={{ background: 'none', color: 'inherit', padding: 0, fontSize: 14, letterSpacing: 0 }}>{lang === 'ar' ? `سينما العراق — ${cinema.cityAr}` : cinema.name}</span><span>DEMO</span></div>
+          <motion.div className="ticket__poster" {...item(0)}>
+            <div className="t"><Art movie={movie} variant="poster" /></div>
+            <div>
+              <h2 className="ticket__title">{lang === 'ar' ? movie.arabicTitle : movie.title}</h2>
+              <p className="ticket__alt">{lang === 'ar' ? movie.title : movie.arabicTitle}</p>
+            </div>
+          </motion.div>
+          <motion.dl {...item(1)}>
+            <div><dt>{t('date')}</dt><dd className="num">{formatDate(showtime.date, lang, { day: 'numeric', month: 'short', year: 'numeric' })}</dd></div>
+            <div><dt>{t('showtime')}</dt><dd className="num">{formatTime(showtime.time, lang)}</dd></div>
+            <div><dt>{t('hall')}</dt><dd>{lang === 'ar' ? hall.nameAr : hall.name}</dd></div>
+            <div><dt>{t('seats')}</dt><dd className="big num">{booking.seats.map((s) => s.id).join(', ')}</dd></div>
+            <div><dt>{t('total')}</dt><dd className="num">{formatIQD(booking.total, lang)}</dd></div>
+          </motion.dl>
+        </div>
+        <div className="ticket__bot">
+          <motion.div className="ticket__qr" {...item(3)}>
+            {qr ? <img src={qr} alt={`QR ${booking.id}`} /> : <div className="skeleton" style={{ width: '100%', height: '100%' }} />}
+          </motion.div>
+          <motion.div style={{ textAlign: 'center' }} {...item(4)}>
+            <p className="eyebrow" style={{ color: '#7a7168' }}>{t('booking_id')}</p>
+            <p className="ticket__id num">{booking.id}</p>
+            <p className="ticket__note">{t('qr_note')}</p>
+          </motion.div>
+        </div>
+      </motion.article>
+
+      <motion.div className="tkactions" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: fresh ? 1.6 : 0.6 }}>
+        <Link to="/" className="btn btn--primary">{t('home')}</Link>
+        <Link to="/tickets" className="btn btn--ghost">{t('my_tickets')}</Link>
+      </motion.div>
+    </PageFade>
+  )
+}
