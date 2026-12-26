@@ -104,7 +104,7 @@ export const movies: Movie[] = [
     synopsis: 'The next chapter of the Marvel Cinematic Universe.', synopsisAr: 'الفصل القادم من عالم مارفل السينمائي.',
     genres: ['Action', 'Adventure', 'Sci-Fi'], genresAr: ['أكشن','مغامرة','خيال علمي'], durationMin: 150, rating: '', score: 0,
     releaseDate: '2026-12-18', status: 'now_showing', art: { hue: 140, accentHue: 120, motif: 'tower' },
-    director: 'Anthony & Joe Russo', language: 'English', languageAr: 'الإنجليزية',
+    director: 'Anthony & Joe Russo', language: 'English', formats: ['imax'], languageAr: 'الإنجليزية',
   },
   {
     id: 'jumanji-open-world', title: 'Jumanji: Open World', arabicTitle: 'جومانجي: العالم المفتوح',
@@ -112,7 +112,7 @@ export const movies: Movie[] = [
     synopsis: 'A new adventure in the Jumanji series.', synopsisAr: 'مغامرة جديدة في سلسلة جومانجي.',
     genres: ['Comedy', 'Action', 'Adventure'], genresAr: ['كوميديا','أكشن','مغامرة'], durationMin: 118, rating: '', score: 0,
     releaseDate: '2026-12-11', status: 'now_showing', art: { hue: 32, accentHue: 48, motif: 'sun' },
-    director: '', language: 'English', languageAr: 'الإنجليزية',
+    director: '', language: 'English', formats: ['max'], languageAr: 'الإنجليزية',
   },
   {
     id: 'dune-part-three', title: 'Dune: Part Three', arabicTitle: 'كثيب: الجزء الثالث',
@@ -120,7 +120,7 @@ export const movies: Movie[] = [
     synopsis: 'The third chapter of Denis Villeneuve’s Dune saga.', synopsisAr: 'الفصل الثالث من ملحمة كثيب للمخرج دينيس فيلنوف.',
     genres: ['Drama', 'Sci-Fi'], genresAr: ['دراما','خيال علمي'], durationMin: 150, rating: '', score: 0,
     releaseDate: '2026-12-18', status: 'now_showing', art: { hue: 28, accentHue: 40, motif: 'arch' },
-    director: 'Denis Villeneuve', language: 'English', languageAr: 'الإنجليزية',
+    director: 'Denis Villeneuve', language: 'English', formats: ['imax'], languageAr: 'الإنجليزية',
   },
   {
     id: 'avatar-fire-and-ash', title: 'Avatar: Fire and Ash', arabicTitle: 'آفاتار: النار والرماد',
@@ -128,7 +128,7 @@ export const movies: Movie[] = [
     synopsis: 'The third film in James Cameron’s Avatar saga.', synopsisAr: 'الفيلم الثالث من سلسلة آفاتار للمخرج جيمس كاميرون.',
     genres: ['Sci-Fi', 'Adventure'], genresAr: ['خيال علمي','مغامرة'], durationMin: 197, rating: 'PG-13', score: 0,
     releaseDate: '2025-12-19', status: 'now_showing', art: { hue: 200, accentHue: 170, motif: 'waves' },
-    director: 'James Cameron', language: 'English', languageAr: 'الإنجليزية',
+    director: 'James Cameron', language: 'English', formats: ['imax'], languageAr: 'الإنجليزية',
   },
   {
     id: 'zootopia-2', title: 'Zootopia 2', arabicTitle: 'زوتوبيا 2',
@@ -136,7 +136,7 @@ export const movies: Movie[] = [
     synopsis: 'The return to the animal city of Zootopia.', synopsisAr: 'العودة إلى مدينة الحيوانات زوتوبيا.',
     genres: ['Animation', 'Family', 'Comedy'], genresAr: ['رسوم متحركة','عائلي','كوميديا'], durationMin: 108, rating: 'PG', score: 0,
     releaseDate: '2025-11-26', status: 'now_showing', art: { hue: 160, accentHue: 50, motif: 'lanterns' },
-    director: 'Jared Bush & Byron Howard', language: 'English', languageAr: 'الإنجليزية',
+    director: 'Jared Bush & Byron Howard', language: 'English', formats: ['max'], languageAr: 'الإنجليزية',
   },
   {
     id: 'avengers-secret-wars', title: 'Avengers: Secret Wars', arabicTitle: 'المنتقمون: الحروب السرية',
@@ -144,7 +144,7 @@ export const movies: Movie[] = [
     synopsis: 'Coming to the Marvel Cinematic Universe.', synopsisAr: 'قادم من عالم مارفل السينمائي.',
     genres: ['Action', 'Sci-Fi'], genresAr: ['أكشن','خيال علمي'], durationMin: 0, rating: '', score: 0,
     releaseDate: '2027-12-17', status: 'coming_soon', art: { hue: 265, accentHue: 300, motif: 'grid' },
-    director: 'Anthony & Joe Russo', language: 'English', languageAr: 'الإنجليزية',
+    director: 'Anthony & Joe Russo', language: 'English', formats: ['imax'], languageAr: 'الإنجليزية',
   },
   {
     id: 'the-batman-part-ii', title: 'The Batman Part II', arabicTitle: 'باتمان: الجزء الثاني',
@@ -160,7 +160,7 @@ export const movies: Movie[] = [
     synopsis: 'A new chapter for Spider-Man.', synopsisAr: 'فصل جديد في حكاية سبايدر مان.',
     genres: ['Action', 'Adventure', 'Sci-Fi'], genresAr: ['أكشن', 'مغامرة', 'خيال علمي'], durationMin: 130, rating: '', score: 0,
     releaseDate: '2026-07-31', status: 'now_showing', art: { hue: 355, accentHue: 215, motif: 'skyline' },
-    director: 'Destin Daniel Cretton', language: 'English', languageAr: 'الإنجليزية',
+    director: 'Destin Daniel Cretton', language: 'English', formats: ['imax'], languageAr: 'الإنجليزية',
   },
   {
     id: 'toy-story-5', title: 'Toy Story 5', arabicTitle: 'حكاية لعبة 5',
@@ -168,7 +168,7 @@ export const movies: Movie[] = [
     synopsis: 'The toys return for another adventure.', synopsisAr: 'تعود الألعاب في مغامرة جديدة.',
     genres: ['Animation', 'Family', 'Comedy'], genresAr: ['رسوم متحركة', 'عائلي', 'كوميديا'], durationMin: 100, rating: '', score: 0,
     releaseDate: '2026-06-19', status: 'now_showing', art: { hue: 40, accentHue: 200, motif: 'sun' },
-    director: '', language: 'English', languageAr: 'الإنجليزية',
+    director: '', language: 'English', formats: ['max'], languageAr: 'الإنجليزية',
   },
   {
     id: 'supergirl', title: 'Supergirl', arabicTitle: 'سوبرغيرل',
@@ -184,7 +184,7 @@ export const movies: Movie[] = [
     synopsis: 'The bounty hunter and his young apprentice reach the big screen.', synopsisAr: 'صائد الجوائز وتلميذه الصغير يصلان إلى الشاشة الكبيرة.',
     genres: ['Action', 'Adventure', 'Sci-Fi'], genresAr: ['أكشن', 'مغامرة', 'خيال علمي'], durationMin: 130, rating: '', score: 0,
     releaseDate: '2026-05-22', status: 'now_showing', art: { hue: 30, accentHue: 190, motif: 'arch' },
-    director: 'Jon Favreau', language: 'English', languageAr: 'الإنجليزية',
+    director: 'Jon Favreau', language: 'English', formats: ['max'], languageAr: 'الإنجليزية',
   },
   {
     id: 'the-odyssey', title: 'The Odyssey', arabicTitle: 'الأوديسة',
@@ -192,7 +192,7 @@ export const movies: Movie[] = [
     synopsis: 'An epic retelling of the ancient voyage home.', synopsisAr: 'رواية ملحمية لرحلة العودة الأسطورية.',
     genres: ['Action', 'Adventure', 'Drama'], genresAr: ['أكشن', 'مغامرة', 'دراما'], durationMin: 165, rating: '', score: 0,
     releaseDate: '2026-07-17', status: 'now_showing', art: { hue: 205, accentHue: 35, motif: 'waves' },
-    director: 'Christopher Nolan', language: 'English', languageAr: 'الإنجليزية',
+    director: 'Christopher Nolan', language: 'English', formats: ['imax'], languageAr: 'الإنجليزية',
   },
   {
     id: 'hunger-games-sunrise-on-the-reaping', title: 'The Hunger Games: Sunrise on the Reaping', arabicTitle: 'ألعاب الجوع: شروق الحصاد',
@@ -208,7 +208,7 @@ export const movies: Movie[] = [
     synopsis: 'Mario and friends set off across the galaxy.', synopsisAr: 'ماريو وأصدقاؤه في رحلة عبر المجرة.',
     genres: ['Animation', 'Family', 'Adventure'], genresAr: ['رسوم متحركة', 'عائلي', 'مغامرة'], durationMin: 95, rating: '', score: 0,
     releaseDate: '2026-04-03', status: 'now_showing', art: { hue: 255, accentHue: 50, motif: 'grid' },
-    director: '', language: 'English', languageAr: 'الإنجليزية',
+    director: '', language: 'English', formats: ['max'], languageAr: 'الإنجليزية',
   },
   {
     id: 'michael', title: 'Michael', arabicTitle: 'مايكل',
@@ -248,7 +248,7 @@ export const movies: Movie[] = [
     synopsis: 'A new Star Wars adventure.', synopsisAr: 'مغامرة جديدة من حرب النجوم.',
     genres: ['Action', 'Adventure', 'Sci-Fi'], genresAr: ['أكشن', 'مغامرة', 'خيال علمي'], durationMin: 0, rating: '', score: 0,
     releaseDate: '2027-05-28', status: 'coming_soon', art: { hue: 230, accentHue: 10, motif: 'grid' },
-    director: '', language: 'English', languageAr: 'الإنجليزية',
+    director: '', language: 'English', formats: ['imax'], languageAr: 'الإنجليزية',
   },
   {
     id: 'shrek-5', title: 'Shrek 5', arabicTitle: 'شريك 5',
@@ -272,7 +272,7 @@ export const movies: Movie[] = [
     synopsis: 'A lone astronaut wakes up with a mission to save Earth.', synopsisAr: 'رائد فضاء وحيد يستيقظ ومعه مهمة إنقاذ الأرض.',
     genres: ['Sci-Fi', 'Adventure', 'Drama'], genresAr: ['خيال علمي', 'مغامرة', 'دراما'], durationMin: 140, rating: '', score: 0,
     releaseDate: '2026-03-20', status: 'now_showing', art: { hue: 210, accentHue: 40, motif: 'tower' },
-    director: 'Phil Lord & Christopher Miller', language: 'English', languageAr: 'الإنجليزية',
+    director: 'Phil Lord & Christopher Miller', language: 'English', formats: ['imax'], languageAr: 'الإنجليزية',
   },
   {
     id: 'the-devil-wears-prada-2', title: 'The Devil Wears Prada 2', arabicTitle: 'الشيطان يرتدي برادا 2',
@@ -296,7 +296,7 @@ export const movies: Movie[] = [
     synopsis: 'A nature adventure with an unexpected twist.', synopsisAr: 'مغامرة في الطبيعة بمنعطف غير متوقع.',
     genres: ['Animation', 'Family', 'Comedy'], genresAr: ['رسوم متحركة', 'عائلي', 'كوميديا'], durationMin: 100, rating: '', score: 0,
     releaseDate: '2026-03-06', status: 'now_showing', art: { hue: 120, accentHue: 60, motif: 'lanterns' },
-    director: '', language: 'English', languageAr: 'الإنجليزية',
+    director: '', language: 'English', formats: ['max'], languageAr: 'الإنجليزية',
   },
   {
     id: 'ice-age-boiling-point', title: 'Ice Age: Boiling Point', arabicTitle: 'العصر الجليدي: نقطة الغليان',
@@ -304,7 +304,7 @@ export const movies: Movie[] = [
     synopsis: 'The herd faces a new adventure.', synopsisAr: 'القطيع أمام مغامرة جديدة.',
     genres: ['Animation', 'Family', 'Comedy'], genresAr: ['رسوم متحركة', 'عائلي', 'كوميديا'], durationMin: 95, rating: '', score: 0,
     releaseDate: '2026-02-05', status: 'now_showing', art: { hue: 190, accentHue: 30, motif: 'waves' },
-    director: '', language: 'English', languageAr: 'الإنجليزية',
+    director: '', language: 'English', formats: ['max'], languageAr: 'الإنجليزية',
   },
   {
     id: 'masters-of-the-universe', title: 'Masters of the Universe', arabicTitle: 'سادة الكون',
@@ -312,7 +312,7 @@ export const movies: Movie[] = [
     synopsis: 'He-Man defends Eternia on the big screen.', synopsisAr: 'هي-مان يدافع عن إترنيا على الشاشة الكبيرة.',
     genres: ['Action', 'Adventure', 'Fantasy'], genresAr: ['أكشن', 'مغامرة', 'فانتازيا'], durationMin: 125, rating: '', score: 0,
     releaseDate: '2026-06-05', status: 'now_showing', art: { hue: 275, accentHue: 45, motif: 'arch' },
-    director: '', language: 'English', languageAr: 'الإنجليزية',
+    director: '', language: 'English', formats: ['max'], languageAr: 'الإنجليزية',
   },
   {
     id: 'scary-movie', title: 'Scary Movie', arabicTitle: 'فيلم مخيف',
@@ -376,6 +376,22 @@ export const movies: Movie[] = [
     synopsis: 'The next Superman chapter.', synopsisAr: 'الفصل القادم من سوبرمان.',
     genres: ['Action', 'Sci-Fi', 'Adventure'], genresAr: ['أكشن', 'خيال علمي', 'مغامرة'], durationMin: 0, rating: '', score: 0,
     releaseDate: '2027-07-09', status: 'coming_soon', art: { hue: 215, accentHue: 0, motif: 'tower' },
-    director: 'James Gunn', language: 'English', languageAr: 'الإنجليزية',
+    director: 'James Gunn', language: 'English', formats: ['imax'], languageAr: 'الإنجليزية',
+  },
+  {
+    id: 'the-batman', title: 'The Batman', arabicTitle: 'ذا باتمان',
+    tagline: '', taglineAr: '',
+    synopsis: 'Batman hunts a killer in Gotham in this special IMAX return.', synopsisAr: 'باتمان يلاحق قاتلاً في غوثام، في عودة خاصة على شاشات آي ماكس.',
+    genres: ['Action', 'Crime', 'Drama'], genresAr: ['أكشن', 'جريمة', 'دراما'], durationMin: 176, rating: 'PG-13', score: 0,
+    releaseDate: '2026-12-25', status: 'now_showing', art: { hue: 18, accentHue: 0, motif: 'skyline' },
+    director: 'Matt Reeves', formats: ['imax'], language: 'English', languageAr: 'الإنجليزية',
+  },
+  {
+    id: 'the-hunt-for-gollum', title: 'The Hunt for Gollum', arabicTitle: 'مطاردة غولوم',
+    tagline: '', taglineAr: '',
+    synopsis: 'A new Middle-earth adventure follows the hunt for Gollum.', synopsisAr: 'مغامرة جديدة من الأرض الوسطى تتبع مطاردة غولوم.',
+    genres: ['Fantasy', 'Adventure'], genresAr: ['فانتازيا', 'مغامرة'], durationMin: 0, rating: '', score: 0,
+    releaseDate: '2027-12-17', status: 'coming_soon', art: { hue: 95, accentHue: 45, motif: 'arch' },
+    director: 'Andy Serkis', formats: ['imax'], language: 'English', languageAr: 'الإنجليزية',
   },
 ]

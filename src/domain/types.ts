@@ -58,6 +58,8 @@ export interface Movie {
   score: number
   releaseDate: string // ISO date
   status: 'now_showing' | 'coming_soon'
+  /** Premium screens (MAX / IMAX) this title is programmed into, besides regular halls. */
+  formats?: ('max' | 'imax')[]
   /** Procedural art direction (no stock imagery is shipped). */
   art: PosterArt
   director: string

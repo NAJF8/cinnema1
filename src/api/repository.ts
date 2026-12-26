@@ -112,7 +112,9 @@ function buildShowtimes(): Showtime[] {
           const h = hashString(`${movie.id}|${cinema.id}|${iso}|${time}`)
           if (h % 5 === 0 && cinema.id !== cinemas[0].id) return
           if ((h >>> 3) % 7 === 0 && ti !== 3) return
-          const hallId = cinema.hallIds[(h >>> 5) % cinema.hallIds.length]
+          // Premium-format titles take the MAX / IMAX screens where a venue has them (evening slots).
+          const premium = movie.formats?.flatMap((f) => cinema.hallIds.filter((id) => id.endsWith(`-${f}`))) ?? []
+          const hallId = premium.length && ti >= 2 && (h >>> 7) % 3 !== 0 ? premium[(h >>> 5) % premium.length] : cinema.hallIds[(h >>> 5) % cinema.hallIds.length]
           out.push({
             id: `${movie.id}_${cinema.id.replace('cinema-', '')}_${iso}_${time.replace(':', '')}`,
             movieId: movie.id,
