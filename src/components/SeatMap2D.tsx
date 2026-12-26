@@ -153,6 +153,7 @@ export function Legend() {
       {item('', t('selected'), 'selected', 'standard', <IconCheck className="ico" strokeWidth={3} />)}
       {item('', t('reserved'), 'reserved', 'standard', <IconX className="ico" strokeWidth={2.4} />)}
       {item('', t('premium'), 'available', 'premium')}
+      {item('', t('couple'), 'available', 'couple', <IconUsers className="ico" strokeWidth={2} />, true)}
       {item('', t('seat_accessible_short'), 'available', 'accessible', <IconAccessible className="ico" strokeWidth={2.2} />)}
     </ul>
   )

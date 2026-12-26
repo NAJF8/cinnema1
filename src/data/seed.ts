@@ -23,27 +23,27 @@ function withAccessible(rs: RowSpec[], aisleAfter: number): RowSpec[] {
 const TEMPLATES: Record<Hall['hallClass'], { name: string; nameAr: string; aisleAfter: number; rows: RowSpec[] }> = {
   regular: {
     name: 'Regular', nameAr: 'Regular', aisleAfter: 6,
-    rows: rows([['A', 'standard', 12, [1, 12]], ...block(5, 12, 'standard', 1), ...block(3, 12, 'premium', 6), ['J', 'premium', 12]]),
+    rows: rows([['A', 'standard', 12, [1, 12]], ...block(5, 12, 'standard', 1), ...block(3, 12, 'premium', 6), ['J', 'couple', 6]]),
   },
   vip: {
     name: 'VIP', nameAr: 'VIP', aisleAfter: 4,
-    rows: rows([...block(5, 8, 'premium'), ['F', 'premium', 8]]),
+    rows: rows([...block(5, 8, 'premium'), ['F', 'couple', 4]]),
   },
   gold: {
     name: 'Gold Class', nameAr: 'Gold Class', aisleAfter: 3,
-    rows: rows([...block(4, 6, 'premium'), ['E', 'premium', 6]]),
+    rows: rows([...block(4, 6, 'premium'), ['E', 'couple', 3]]),
   },
   atmos: {
     name: 'Dolby Atmos', nameAr: 'Dolby Atmos', aisleAfter: 7,
-    rows: rows([['A', 'standard', 14, [1, 14]], ...block(4, 14, 'standard', 1), ...block(4, 14, 'premium', 5), ['J', 'premium', 12]]),
+    rows: rows([['A', 'standard', 14, [1, 14]], ...block(4, 14, 'standard', 1), ...block(4, 14, 'premium', 5), ['J', 'couple', 7]]),
   },
   max: {
     name: 'MAX', nameAr: 'MAX', aisleAfter: 7,
-    rows: rows([['A', 'standard', 14, [1, 14]], ...block(5, 14, 'standard', 1), ...block(4, 14, 'premium', 6), ['K', 'premium', 12]]),
+    rows: rows([['A', 'standard', 14, [1, 14]], ...block(5, 14, 'standard', 1), ...block(4, 14, 'premium', 6), ['K', 'couple', 7]]),
   },
   imax: {
     name: 'IMAX', nameAr: 'IMAX', aisleAfter: 8,
-    rows: rows([['A', 'standard', 16, [1, 16]], ...block(5, 16, 'standard', 1), ...block(5, 16, 'premium', 6), ['L', 'premium', 14]]),
+    rows: rows([['A', 'standard', 16, [1, 16]], ...block(5, 16, 'standard', 1), ...block(5, 16, 'premium', 6), ['L', 'couple', 8]]),
   },
   outdoor: {
     name: 'Outdoor', nameAr: 'Outdoor', aisleAfter: 7,
