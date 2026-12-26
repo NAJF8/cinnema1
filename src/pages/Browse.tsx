@@ -14,7 +14,7 @@ import type { Movie } from '../domain/types'
 import { genreOptions } from '../lib/search'
 import { FavButton } from '../components/FavButton'
 
-type Tab = 'now' | 'max' | 'imax' | 'soon'
+type Tab = 'now' | 'imax' | 'soon'
 interface Info { formats: string[]; next?: string }
 
 export default function Browse() {
@@ -48,7 +48,7 @@ export default function Browse() {
     if (tab === 'soon') return movies.data.filter((m) => m.status === 'coming_soon').sort((x, y) => x.releaseDate.localeCompare(y.releaseDate))
     const now = movies.data.filter((m) => m.status === 'now_showing')
     if (shows.status !== 'ready') return now
-    return now.filter((m) => (tab === 'imax' || tab === 'max' ? info.get(m.id)?.formats.includes(tab) : info.has(m.id)))
+    return now.filter((m) => (tab === 'imax' ? info.get(m.id)?.formats.includes('imax') : info.has(m.id)))
   }, [movies, shows, tab, info])
   const genres = useMemo(() => genreOptions(base).slice(0, 8), [base])
   const list = useMemo(() => (genre ? base.filter((m) => m.genres.includes(genre)) : base), [base, genre])
@@ -62,7 +62,6 @@ export default function Browse() {
 
       <div className="btabs" role="tablist" aria-label={t('nav_movies')}>
         <button role="tab" aria-selected={tab === 'soon'} onClick={() => pick('soon')}>{t('coming_soon')}</button>
-        <button role="tab" aria-selected={tab === 'max'} className="btabs__max" onClick={() => pick('max')}>MAX</button>
         <button role="tab" aria-selected={tab === 'imax'} className="btabs__imax" onClick={() => pick('imax')}>IMAX</button>
         <button role="tab" aria-selected={tab === 'now'} onClick={() => pick('now')}>{t('now_showing')}</button>
       </div>

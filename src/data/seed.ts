@@ -176,7 +176,7 @@ export const movies: Movie[] = [
     synopsis: 'The Girl of Steel takes flight on the big screen.', synopsisAr: 'فتاة الفولاذ تحلّق على الشاشة الكبيرة.',
     genres: ['Action', 'Adventure', 'Sci-Fi'], genresAr: ['أكشن', 'مغامرة', 'خيال علمي'], durationMin: 120, rating: '', score: 0,
     releaseDate: '2026-06-26', status: 'now_showing', art: { hue: 215, accentHue: 350, motif: 'tower' },
-    director: 'Craig Gillespie', language: 'English', languageAr: 'الإنجليزية',
+    director: 'Craig Gillespie', formats: ['imax'], language: 'English', languageAr: 'الإنجليزية',
   },
   {
     id: 'the-mandalorian-and-grogu', title: 'The Mandalorian & Grogu', arabicTitle: 'ذا ماندالوريان وغروغو',
@@ -200,7 +200,7 @@ export const movies: Movie[] = [
     synopsis: 'A new story from the world of the Hunger Games.', synopsisAr: 'قصة جديدة من عالم ألعاب الجوع.',
     genres: ['Action', 'Drama', 'Sci-Fi'], genresAr: ['أكشن', 'دراما', 'خيال علمي'], durationMin: 140, rating: '', score: 0,
     releaseDate: '2026-11-20', status: 'now_showing', art: { hue: 15, accentHue: 45, motif: 'lanterns' },
-    director: 'Francis Lawrence', language: 'English', languageAr: 'الإنجليزية',
+    director: 'Francis Lawrence', formats: ['imax'], language: 'English', languageAr: 'الإنجليزية',
   },
   {
     id: 'super-mario-galaxy-movie', title: 'The Super Mario Galaxy Movie', arabicTitle: 'فيلم سوبر ماريو غالاكسي',
@@ -216,7 +216,7 @@ export const movies: Movie[] = [
     synopsis: 'The life and music of the King of Pop.', synopsisAr: 'حياة ملك البوب وموسيقاه.',
     genres: ['Drama', 'Music'], genresAr: ['دراما', 'موسيقى'], durationMin: 125, rating: '', score: 0,
     releaseDate: '2026-04-24', status: 'now_showing', art: { hue: 280, accentHue: 45, motif: 'sun' },
-    director: 'Antoine Fuqua', language: 'English', languageAr: 'الإنجليزية',
+    director: 'Antoine Fuqua', formats: ['imax'], language: 'English', languageAr: 'الإنجليزية',
   },
   {
     id: 'minions-3', title: 'Minions 3', arabicTitle: 'المينيونز 3',
@@ -232,7 +232,7 @@ export const movies: Movie[] = [
     synopsis: 'The tournament continues.', synopsisAr: 'تستمر البطولة.',
     genres: ['Action', 'Fantasy'], genresAr: ['أكشن', 'فانتازيا'], durationMin: 115, rating: '', score: 0,
     releaseDate: '2026-05-15', status: 'now_showing', art: { hue: 0, accentHue: 25, motif: 'tower' },
-    director: '', language: 'English', languageAr: 'الإنجليزية',
+    director: '', formats: ['imax'], language: 'English', languageAr: 'الإنجليزية',
   },
   {
     id: 'moana', title: 'Moana', arabicTitle: 'موانا',
@@ -344,7 +344,7 @@ export const movies: Movie[] = [
     synopsis: 'A fresh take on the survival-horror saga.', synopsisAr: 'رؤية جديدة لسلسلة رعب البقاء.',
     genres: ['Horror', 'Action', 'Sci-Fi'], genresAr: ['رعب', 'أكشن', 'خيال علمي'], durationMin: 115, rating: '', score: 0,
     releaseDate: '2026-09-18', status: 'now_showing', art: { hue: 350, accentHue: 120, motif: 'grid' },
-    director: '', language: 'English', languageAr: 'الإنجليزية',
+    director: '', formats: ['imax'], language: 'English', languageAr: 'الإنجليزية',
   },
   {
     id: 'coyote-vs-acme', title: 'Coyote vs. Acme', arabicTitle: 'كويوتي ضد أكمي',

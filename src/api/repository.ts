@@ -114,7 +114,9 @@ function buildShowtimes(): Showtime[] {
           if ((h >>> 3) % 7 === 0 && ti !== 3) return
           // Premium-format titles take the MAX / IMAX screens where a venue has them (evening slots).
           const premium = movie.formats?.flatMap((f) => cinema.hallIds.filter((id) => id.endsWith(`-${f}`))) ?? []
-          const hallId = premium.length && ti >= 2 && (h >>> 7) % 3 !== 0 ? premium[(h >>> 5) % premium.length] : cinema.hallIds[(h >>> 5) % cinema.hallIds.length]
+          // Everything else plays the standard-format halls, so IMAX / MAX screens only carry their own titles.
+          const standard = cinema.hallIds.filter((id) => !id.endsWith('-imax') && !id.endsWith('-max'))
+          const hallId = premium.length && ti >= 2 && (h >>> 7) % 3 !== 0 ? premium[(h >>> 5) % premium.length] : standard[(h >>> 5) % standard.length]
           out.push({
             id: `${movie.id}_${cinema.id.replace('cinema-', '')}_${iso}_${time.replace(':', '')}`,
             movieId: movie.id,

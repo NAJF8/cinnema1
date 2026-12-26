@@ -924,7 +924,7 @@ html:has(.ck) .header { display: none; }
 .accfold[open] > summary::after { content: '−'; }
 
 /* Browse: formats, genres, next show */
-.btabs { grid-template-columns: repeat(4, 1fr) !important; }
+.btabs { grid-template-columns: repeat(3, 1fr) !important; }
 .btabs__max { font-style: italic; font-size: 16px !important; color: #e0a43a !important; letter-spacing: 0 !important; }
 .bgenres { padding-block: 12px 0; }
 .ptile__fmt { position: absolute; inset-block-end: 8px; inset-inline-start: 8px; display: flex; gap: 4px; }
