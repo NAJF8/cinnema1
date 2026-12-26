@@ -932,3 +932,13 @@ html:has(.ck) .header { display: none; }
 .fmt--imax { color: #5aa2ff; } .fmt--max { color: #f0b650; }
 .ptile__next { margin: 4px 0 0; font-size: 13px; color: var(--paper-dim); }
 .ptile__next b { color: var(--paper); }
+
+/* Movie detail */
+.detail__fmts { display: flex; gap: 6px; margin-bottom: 8px; }
+.detail__soon { display: grid; gap: 6px; justify-items: center; }
+.detail__soon b { font-size: 28px; }
+.booker__cin { margin: 0; color: var(--paper-dim); font-size: 14px; }
+.booker__cin a { color: var(--paper); text-decoration: underline; }
+.similar { padding-block: 24px 40px; }
+.similar__row { display: flex; gap: 14px; overflow-x: auto; padding-block: 12px; scroll-snap-type: x proximity; }
+.similar__item { flex: 0 0 150px; scroll-snap-align: start; }

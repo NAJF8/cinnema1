@@ -17,6 +17,7 @@ All data, payments and bookings are **fictional demo data** (no payment integrat
 - **Watchlist & settings**: watchlist sorted/grouped with showtimes button, share and clear; `/settings` for language, my cinema, default reminder, browser alerts, data export and wipe.
 - **Account**: details card with name editing (phone fixed), collapsible history and tiers, sign-out confirmation.
 - **Movies & showtimes**: Now showing / IMAX / coming-soon tabs (MAX stays a hall type in booking), genre chips, format badges and the next start time on every title.
+- **Film page**: screen-type filter with prices on showtimes, IMAX badge, share, release countdown, similar films.
 - **Search**: header search button opens an overlay (does not move the page): live Arabic-spelling-tolerant search over title, tagline and genre, genre chips, results link to the movie page.
 - **Ticket**: QR code, share as PNG (Web Share, or download as fallback), My tickets list.
 - **Loyalty** (Account tab): local demo profile and card, 1 point per 1,000 IQD, computed from local bookings.

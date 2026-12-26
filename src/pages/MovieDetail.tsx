@@ -15,7 +15,8 @@ import { cinemas, halls } from '../data/seed'
 import { useApp } from '../state/app'
 import { formatDate, formatDuration, formatIQD, formatTime, toISODate } from '../lib/format'
 import { seatPrice } from '../domain/pricing'
-import type { Showtime } from '../domain/types'
+import type { HallClass, Showtime } from '../domain/types'
+import { MovieCard } from '../components/MovieCard'
 
 const ease = [0.16, 1, 0.3, 1] as const
 
@@ -25,6 +26,9 @@ export default function MovieDetail() {
   const nav = useNavigate()
   const movieRes = useAsync(() => api.getMovie(id), [id])
   const stRes = useAsync(() => api.listShowtimes({ movieId: id }), [id])
+  const allRes = useAsync(() => api.listMovies(), [])
+  const [fmt, setFmt] = useState<HallClass | 'all'>('all')
+  const [note, setNote] = useState<string | null>(null)
 
   const cinemaId = useApp((x) => x.cinemaId)
   const appDate = useApp((x) => x.date)
@@ -40,7 +44,8 @@ export default function MovieDetail() {
   useEffect(() => {
     if (dates.length && (!date || !dates.includes(date))) setDateLocal(dates.includes(appDate) ? appDate : dates[0])
   }, [dates, date, appDate])
-  useEffect(() => setShowtimeId(null), [cinemaId, date])
+  useEffect(() => { setShowtimeId(null); setFmt('all') }, [cinemaId, date])
+  useEffect(() => { setNote(null); window.scrollTo(0, 0) }, [id])
 
   if (movieRes.status === 'loading') return <Loader />
   if (movieRes.status === 'error') return <ErrorState onRetry={movieRes.reload} />
@@ -52,7 +57,19 @@ export default function MovieDetail() {
   const soon = movie.status === 'coming_soon'
   const todayISO = toISODate(new Date())
   const nowHM = new Date().toTimeString().slice(0, 5)
+  const classOf = (s: Showtime) => halls.find((h) => h.id === s.hallId)!.hallClass
+  const classes = [...new Set(times.map(classOf))]
+  const shown = fmt === 'all' ? times : times.filter((s) => classOf(s) === fmt)
   const chosen = times.find((s) => s.id === showtimeId)
+  const daysLeft = Math.max(0, Math.ceil((Date.parse(movie.releaseDate) - Date.now()) / 864e5))
+  const similar = allRes.status === 'ready' ? allRes.data.filter((m) => m.id !== movie.id && m.genres.some((g) => movie.genres.includes(g))).sort((a, b) => b.genres.filter((g) => movie.genres.includes(g)).length - a.genres.filter((g) => movie.genres.includes(g)).length).slice(0, 8) : []
+  const share = async () => {
+    const url = window.location.href
+    try {
+      if (navigator.share) await navigator.share({ title: lang === 'ar' ? movie.arabicTitle : movie.title, url })
+      else { await navigator.clipboard.writeText(url); setNote(t('link_copied')) }
+    } catch { /* cancelled */ }
+  }
   const chosenHall = chosen ? halls.find((h) => h.id === chosen.hallId) : undefined
   const title = lang === 'ar' ? movie.arabicTitle : movie.title
   const dayLabel = (d: string) => (d === todayISO ? t('today') : d === toISODate(new Date(Date.now() + 864e5)) ? t('tomorrow') : formatDate(d, lang, { weekday: 'short' }))
@@ -74,6 +91,7 @@ export default function MovieDetail() {
               {movie.durationMin > 0 && <span className="num">{formatDuration(movie.durationMin, lang)}</span>}
               {!soon && movie.score > 0 && (<><i className="dot" /><span>★ {movie.score.toFixed(1)}</span></>)}
             </div>
+            {movie.formats && movie.formats.length > 0 && <div className="detail__fmts">{movie.formats.map((f) => <i key={f} className={`fmt fmt--${f}`}>{f === 'imax' ? 'IMAX' : 'MAX'}</i>)}</div>}
             <Reveal text={title} className="display detail__title" delay={0.1} />
             <p className="display" style={{ fontSize: 22, color: 'var(--mute)' }}>{lang === 'ar' ? movie.title : movie.arabicTitle}</p>
             <motion.p className="detail__syn" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.8, ease }}>
@@ -82,7 +100,9 @@ export default function MovieDetail() {
             <div className="detail__actions">
               <TrailerButton movie={movie} />
               <FavButton movieId={movie.id} title={title} className="favbtn--inline" />
+              <button type="button" className="btn btn--ghost" onClick={share}>{t('share')}</button>
             </div>
+            {note && <p className="accsec__ok" role="status">{note}</p>}
             <div className="facts">
               <span>{t('release')}<b>{formatDate(movie.releaseDate, lang, { day: 'numeric', month: 'long', year: 'numeric' })}</b></span>
               <span>{t('language')}<b>{lang === 'ar' ? movie.languageAr : movie.language}</b></span>
@@ -92,7 +112,10 @@ export default function MovieDetail() {
         </div>
 
         {soon ? (
-          <div className="empty" style={{ marginBottom: 60 }}>{t('notify')} — {formatDate(movie.releaseDate, lang, { day: 'numeric', month: 'long' })}</div>
+          <div className="empty detail__soon" style={{ marginBottom: 24 }}>
+            <b className="num">{daysLeft > 0 ? t('days_left', daysLeft) : t('soon_now')}</b>
+            <span>{t('notify')} — {formatDate(movie.releaseDate, lang, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+          </div>
         ) : stRes.status === 'loading' ? (
           <div className="booker" aria-busy="true">
             {[0, 1, 2].map((i) => <div key={i} className="skeleton" style={{ height: 76 }} />)}
@@ -121,16 +144,23 @@ export default function MovieDetail() {
 
             <section className="step" aria-labelledby="s3">
               <div className="step__label"><span className="step__n num">02</span><h2 id="s3">{t('choose_time')}</h2></div>
+              <p className="booker__cin">{cinemaName(cinemas.find((c) => c.id === cinemaId)!, lang)} · <Link to="/cinemas">{t('change')}</Link></p>
+              {classes.length > 1 && (
+                <div className="gchips" role="group" aria-label={t('screen_type')}>
+                  <button type="button" aria-pressed={fmt === 'all'} onClick={() => setFmt('all')}>{t('all')}</button>
+                  {classes.map((c) => <button key={c} type="button" aria-pressed={fmt === c} onClick={() => setFmt(fmt === c ? 'all' : c)}>{t(`hall_class_${c}` as 'hall_class_regular')}</button>)}
+                </div>
+              )}
               {times.length === 0 ? (
                 <div className="empty">{t('no_showtimes')}</div>
               ) : (
                 <div className="seg" role="radiogroup" aria-labelledby="s3">
-                  {times.map((s) => {
+                  {shown.map((s) => {
                     const past = s.date === todayISO && s.time <= nowHM
                     const hall = halls.find((h) => h.id === s.hallId)!
                     return (
                       <button key={s.id} role="radio" aria-checked={showtimeId === s.id} disabled={past} className="opt" onClick={() => setShowtimeId(s.id)}>
-                        <small>{past ? t('time_passed') : lang === 'ar' ? hall.nameAr : hall.name}</small>
+                        <small>{past ? t('time_passed') : `${t(`hall_class_${hall.hallClass}` as 'hall_class_regular')} · ${formatIQD(seatPrice('standard', hall.hallClass), lang)}`}</small>
                         <strong className="num">{formatTime(s.time, lang)}</strong>
                       </button>
                     )
@@ -163,6 +193,12 @@ export default function MovieDetail() {
             </div>
           </div>
           )
+        )}
+        {similar.length > 0 && (
+          <section className="similar" aria-labelledby="sim">
+            <h2 id="sim" className="favh">{t('similar_films')}</h2>
+            <div className="similar__row">{similar.map((m, i) => <div key={m.id} className="similar__item"><MovieCard movie={m} index={i} /></div>)}</div>
+          </section>
         )}
       </div>
       <Footer />
