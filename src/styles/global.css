@@ -942,3 +942,10 @@ html:has(.ck) .header { display: none; }
 .similar { padding-block: 24px 40px; }
 .similar__row { display: flex; gap: 14px; overflow-x: auto; padding-block: 12px; scroll-snap-type: x proximity; }
 .similar__item { flex: 0 0 150px; scroll-snap-align: start; }
+
+/* Cast */
+.cast { padding-block: 8px 12px; }
+.cast__row { list-style: none; margin: 0; padding: 12px 0; display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; }
+.cast__row li { flex: 0 0 84px; display: grid; justify-items: center; gap: 8px; text-align: center; scroll-snap-align: start; }
+.cast__ph { width: 64px; height: 64px; border-radius: 50%; background: var(--ink-2); color: var(--mute); display: grid; place-items: center; border: 1px solid var(--line); }
+.cast__n { font-size: 13px; line-height: 1.35; color: var(--paper-dim); }

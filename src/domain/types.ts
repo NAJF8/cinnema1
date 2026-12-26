@@ -59,6 +59,8 @@ export interface Movie {
   releaseDate: string // ISO date
   status: 'now_showing' | 'coming_soon'
   /** Premium screens (MAX / IMAX) this title is programmed into, besides regular halls. */
+  /** Top-billed cast, as announced. */
+  cast?: string[]
   formats?: ('max' | 'imax')[]
   /** Procedural art direction (no stock imagery is shipped). */
   art: PosterArt

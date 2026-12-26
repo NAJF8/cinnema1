@@ -111,6 +111,20 @@ export default function MovieDetail() {
           </div>
         </div>
 
+        {movie.cast && movie.cast.length > 0 && (
+          <section className="cast" aria-labelledby="cast-h">
+            <h2 id="cast-h" className="favh">{t('cast')}</h2>
+            <ul className="cast__row">
+              {movie.cast.map((n) => (
+                <li key={n}>
+                  <span className="cast__ph" aria-hidden><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><circle cx="12" cy="8" r="4.2" /><path d="M3.5 21c.7-4.4 4.2-6.6 8.5-6.6s7.8 2.2 8.5 6.6z" /></svg></span>
+                  <span className="cast__n" dir="ltr">{n}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {soon ? (
           <div className="empty detail__soon" style={{ marginBottom: 24 }}>
             <b className="num">{daysLeft > 0 ? t('days_left', daysLeft) : t('soon_now')}</b>
