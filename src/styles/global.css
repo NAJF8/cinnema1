@@ -922,3 +922,13 @@ html:has(.ck) .header { display: none; }
 .accfold > summary::-webkit-details-marker { display: none; }
 .accfold > summary::after { content: '+'; margin-inline-start: auto; font-size: 22px; color: var(--mute); }
 .accfold[open] > summary::after { content: '−'; }
+
+/* Browse: formats, genres, next show */
+.btabs { grid-template-columns: repeat(4, 1fr) !important; }
+.btabs__max { font-style: italic; font-size: 16px !important; color: #e0a43a !important; letter-spacing: 0 !important; }
+.bgenres { padding-block: 12px 0; }
+.ptile__fmt { position: absolute; inset-block-end: 8px; inset-inline-start: 8px; display: flex; gap: 4px; }
+.fmt { font-style: italic; font-weight: 800; font-size: 11px; padding: 2px 7px; border-radius: 6px; background: rgba(0,0,0,.72); }
+.fmt--imax { color: #5aa2ff; } .fmt--max { color: #f0b650; }
+.ptile__next { margin: 4px 0 0; font-size: 13px; color: var(--paper-dim); }
+.ptile__next b { color: var(--paper); }

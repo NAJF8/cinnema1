@@ -11,27 +11,48 @@ import { ErrorState, Footer, PageFade } from '../components/Chrome'
 import { halls } from '../data/seed'
 import { formatDate, formatDuration } from '../lib/format'
 import type { Movie } from '../domain/types'
+import { genreOptions } from '../lib/search'
 import { FavButton } from '../components/FavButton'
 
-type Tab = 'now' | 'imax' | 'soon'
+type Tab = 'now' | 'max' | 'imax' | 'soon'
+interface Info { formats: string[]; next?: string }
 
 export default function Browse() {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const { cinemaId, date, setDate } = useApp()
   const [tab, setTab] = useState<Tab>('now')
+  const [genre, setGenre] = useState<string | null>(null)
   const movies = useAsync(() => api.listMovies(), [])
   const shows = useAsync(() => api.listShowtimes({ cinemaId, date }), [cinemaId, date])
   const flow = useBookFlow()
 
-  const list = useMemo(() => {
+  // Per-title facts for the chosen cinema and day: which screen formats it plays on and the next start time.
+  const info = useMemo(() => {
+    const out = new Map<string, Info>()
+    if (shows.status !== 'ready') return out
+    const today = new Date()
+    const isToday = date === `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+    const nowHM = `${String(today.getHours()).padStart(2, '0')}:${String(today.getMinutes()).padStart(2, '0')}`
+    for (const s of shows.data) {
+      const cur = out.get(s.movieId) ?? { formats: [] }
+      const cls = halls.find((h) => h.id === s.hallId)!.hallClass
+      if ((cls === 'imax' || cls === 'max') && !cur.formats.includes(cls)) cur.formats.push(cls)
+      if ((!isToday || s.time > nowHM) && (!cur.next || s.time < cur.next)) cur.next = s.time
+      out.set(s.movieId, cur)
+    }
+    return out
+  }, [shows, date])
+
+  const base = useMemo(() => {
     if (movies.status !== 'ready') return []
     if (tab === 'soon') return movies.data.filter((m) => m.status === 'coming_soon').sort((x, y) => x.releaseDate.localeCompare(y.releaseDate))
     const now = movies.data.filter((m) => m.status === 'now_showing')
     if (shows.status !== 'ready') return now
-    const byMovie = new Map<string, string[]>()
-    for (const s of shows.data) byMovie.set(s.movieId, [...(byMovie.get(s.movieId) ?? []), halls.find((h) => h.id === s.hallId)!.hallClass])
-    return now.filter((m) => (tab === 'imax' ? byMovie.get(m.id)?.includes('imax') : byMovie.has(m.id)))
-  }, [movies, shows, tab])
+    return now.filter((m) => (tab === 'imax' || tab === 'max' ? info.get(m.id)?.formats.includes(tab) : info.has(m.id)))
+  }, [movies, shows, tab, info])
+  const genres = useMemo(() => genreOptions(base).slice(0, 8), [base])
+  const list = useMemo(() => (genre ? base.filter((m) => m.genres.includes(genre)) : base), [base, genre])
+  const pick = (k: Tab) => { setTab(k); setGenre(null) }
 
   if (movies.status === 'error') return <ErrorState onRetry={movies.reload} />
 
@@ -40,12 +61,22 @@ export default function Browse() {
       {movies.status === 'ready' && <Hero movies={[...movies.data.filter((m) => m.status === 'now_showing')].sort((a, b) => b.releaseDate.localeCompare(a.releaseDate)).slice(0, 6)} onBook={flow.open} />}
 
       <div className="btabs" role="tablist" aria-label={t('nav_movies')}>
-        <button role="tab" aria-selected={tab === 'soon'} onClick={() => setTab('soon')}>{t('coming_soon')}</button>
-        <button role="tab" aria-selected={tab === 'imax'} className="btabs__imax" onClick={() => setTab('imax')}>IMAX</button>
-        <button role="tab" aria-selected={tab === 'now'} onClick={() => setTab('now')}>{t('now_showing')}</button>
+        <button role="tab" aria-selected={tab === 'soon'} onClick={() => pick('soon')}>{t('coming_soon')}</button>
+        <button role="tab" aria-selected={tab === 'max'} className="btabs__max" onClick={() => pick('max')}>MAX</button>
+        <button role="tab" aria-selected={tab === 'imax'} className="btabs__imax" onClick={() => pick('imax')}>IMAX</button>
+        <button role="tab" aria-selected={tab === 'now'} onClick={() => pick('now')}>{t('now_showing')}</button>
       </div>
       {tab !== 'soon' && (
         <div className="container"><DateStrip value={date} onChange={setDate} label={t('select_another_date')} /></div>
+      )}
+
+      {genres.length > 1 && (
+        <div className="container">
+          <div className="gchips bgenres" role="group" aria-label={t('genre')}>
+            <button type="button" aria-pressed={genre === null} onClick={() => setGenre(null)}>{t('all')}</button>
+            {genres.map((g) => <button key={g.key} type="button" aria-pressed={genre === g.key} onClick={() => setGenre(genre === g.key ? null : g.key)}>{lang === 'ar' ? g.ar : g.en}</button>)}
+          </div>
+        </div>
       )}
 
       <div className="container bgrid" role="tabpanel">
@@ -53,7 +84,7 @@ export default function Browse() {
           ? Array.from({ length: 4 }, (_, i) => <div key={i} className="skeleton" style={{ aspectRatio: '2/3.3' }} />)
           : list.length === 0
             ? <p className="empty" style={{ gridColumn: '1/-1' }}>{t('no_shows_today')}</p>
-            : list.map((m, i) => <PosterTile key={m.id} movie={m} index={i} onShowtimes={() => flow.open(m)} />)}
+            : list.map((m, i) => <PosterTile key={m.id} movie={m} index={i} info={info.get(m.id)} onShowtimes={() => flow.open(m)} />)}
       </div>
       {flow.node}
       <Footer />
@@ -61,7 +92,7 @@ export default function Browse() {
   )
 }
 
-function PosterTile({ movie, index, onShowtimes }: { movie: Movie; index: number; onShowtimes: () => void }) {
+function PosterTile({ movie, index, info, onShowtimes }: { movie: Movie; index: number; info?: Info; onShowtimes: () => void }) {
   const { t, lang } = useI18n()
   const soon = movie.status === 'coming_soon'
   const isNew = !soon && Date.now() - Date.parse(movie.releaseDate) < 21 * 864e5
@@ -73,11 +104,13 @@ function PosterTile({ movie, index, onShowtimes }: { movie: Movie; index: number
         <Art movie={movie} variant="poster" />
         {soon && <span className="chip chip--solid ptile__badge">{formatDate(movie.releaseDate, lang)}</span>}
         {isNew && <span className="chip chip--solid ptile__badge">{t('new_badge')}</span>}
+        {!soon && info && info.formats.length > 0 && <span className="ptile__fmt">{info.formats.map((f) => <i key={f} className={`fmt fmt--${f}`}>{f === 'imax' ? 'IMAX' : 'MAX'}</i>)}</span>}
       </Link>
       <FavButton movieId={movie.id} title={title} />
       <div className="ptile__genres">{genres.map((g) => <span key={g}>{g}</span>)}</div>
       <h3 className="ptile__title">{title}</h3>
       {movie.durationMin > 0 && <p className="ptile__meta num">{formatDuration(movie.durationMin, lang)}</p>}
+      {!soon && info?.next && <p className="ptile__next">{t('next_show')} <b className="num">{info.next}</b></p>}
       {!soon && <button className="btn btn--red ptile__btn" onClick={onShowtimes}>{t('showtimes_btn')}</button>}
     </motion.article>
   )
